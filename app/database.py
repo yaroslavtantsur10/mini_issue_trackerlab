@@ -24,6 +24,15 @@ def get_connection(db_path: str | Path) -> Iterator[sqlite3.Connection]:
         connection.close()
 
 
+@contextmanager
+def write_transaction(
+    db_path: str | Path,
+) -> Iterator[sqlite3.Connection]:
+    with get_connection(db_path) as connection:
+        connection.execute("BEGIN IMMEDIATE")
+        yield connection
+
+
 def initialize_database(db_path: str | Path) -> None:
     db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -165,3 +174,52 @@ def get_issue(
         ).fetchone()
 
         return dict(row) if row is not None else None
+
+
+def read_issue_in_transaction(
+    connection: sqlite3.Connection,
+    issue_id: int,
+) -> dict | None:
+    row = connection.execute(
+        """
+        SELECT id, title, description, status,
+               priority, assignee_id, created_at
+        FROM issues
+        WHERE id = ?
+        """,
+        (issue_id,),
+    ).fetchone()
+
+    return dict(row) if row is not None else None
+
+
+def update_issue_status(
+    connection: sqlite3.Connection,
+    issue_id: int,
+    status: str,
+) -> dict:
+    cursor = connection.execute(
+        """
+        UPDATE issues
+        SET status = ?
+        WHERE id = ?
+        """,
+        (status, issue_id),
+    )
+
+    if cursor.rowcount != 1:
+        raise sqlite3.DatabaseError(
+            "Issue status update failed"
+        )
+
+    issue = read_issue_in_transaction(
+        connection,
+        issue_id,
+    )
+
+    if issue is None:
+        raise sqlite3.DatabaseError(
+            "Updated issue could not be retrieved"
+        )
+
+    return issue

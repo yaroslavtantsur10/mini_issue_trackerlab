@@ -2,11 +2,29 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app import database
-from app.schemas import IssueCreate
+from app.schemas import IssueCreate, IssueStatus
+
+ALLOWED_STATUS_TRANSITIONS = {
+    "OPEN": {"IN_PROGRESS", "CLOSED"},
+    "IN_PROGRESS": {"CLOSED"},
+    "CLOSED": set(),
+}
 
 
 class IssueNotFoundError(Exception):
     pass
+
+
+class InvalidStatusTransitionError(Exception):
+    def __init__(
+        self,
+        current_status: str,
+        requested_status: str,
+    ):
+        super().__init__(
+            f"Перехід {current_status} -> "
+            f"{requested_status} заборонено"
+        )
 
 
 def list_users(db_path: str | Path) -> list[dict]:
@@ -49,3 +67,37 @@ def get_issue(
         raise IssueNotFoundError()
 
     return issue
+
+
+def change_issue_status(
+    db_path: str | Path,
+    issue_id: int,
+    requested_status: IssueStatus,
+) -> dict:
+    with database.write_transaction(db_path) as connection:
+        issue = database.read_issue_in_transaction(
+            connection,
+            issue_id,
+        )
+
+        if issue is None:
+            raise IssueNotFoundError()
+
+        current_status = issue["status"]
+
+        if requested_status == current_status:
+            return issue
+
+        if requested_status not in (
+            ALLOWED_STATUS_TRANSITIONS[current_status]
+        ):
+            raise InvalidStatusTransitionError(
+                current_status,
+                requested_status,
+            )
+
+        return database.update_issue_status(
+            connection,
+            issue_id,
+            requested_status,
+        )

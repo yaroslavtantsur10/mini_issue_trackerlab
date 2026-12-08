@@ -14,10 +14,13 @@ from app.schemas import (
     HealthResponse,
     IssueCreate,
     IssueResponse,
+    IssueStatusUpdate,
     UserResponse,
 )
 from app.services import (
+    InvalidStatusTransitionError,
     IssueNotFoundError,
+    change_issue_status,
     create_issue,
     get_issue,
     list_issues,
@@ -268,6 +271,13 @@ class ContractRoute(APIRoute):
                     "Заявку не знайдено",
                 )
 
+            except InvalidStatusTransitionError as exception:
+                return error_response(
+                    409,
+                    "INVALID_STATUS_TRANSITION",
+                    str(exception),
+                )
+
             except sqlite3.Error:
                 return error_response(
                     500,
@@ -353,6 +363,30 @@ def read_issue(
     issue = get_issue(
         request.app.state.db_path,
         issue_id,
+    )
+
+    return IssueResponse(**issue)
+
+
+@router.patch(
+    "/issues/{id}/status",
+    response_model=IssueResponse,
+    responses={
+        404: {"model": ErrorResponse},
+        409: {"model": ErrorResponse},
+    },
+)
+def patch_issue_status(
+    id: str,
+    payload: IssueStatusUpdate,
+    request: Request,
+) -> IssueResponse:
+    issue_id = parse_issue_id(id)
+
+    issue = change_issue_status(
+        request.app.state.db_path,
+        issue_id,
+        payload.status,
     )
 
     return IssueResponse(**issue)

@@ -38,6 +38,15 @@ class IssueCreate(BaseModel):
         return value
 
 
+class IssueStatusUpdate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+    )
+
+    status: IssueStatus
+
+
 class IssueResponse(BaseModel):
     id: int
     title: str

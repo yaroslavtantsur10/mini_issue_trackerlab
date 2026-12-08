@@ -1,0 +1,983 @@
+diff --git a/app/database.py b/app/database.py
+index 984f98a..9cf4840 100644
+--- a/app/database.py
++++ b/app/database.py
+@@ -24,6 +24,15 @@ def get_connection(db_path: str | Path) -> Iterator[sqlite3.Connection]:
+         connection.close()
+ 
+ 
++@contextmanager
++def write_transaction(
++    db_path: str | Path,
++) -> Iterator[sqlite3.Connection]:
++    with get_connection(db_path) as connection:
++        connection.execute("BEGIN IMMEDIATE")
++        yield connection
++
++
+ def initialize_database(db_path: str | Path) -> None:
+     db_path = Path(db_path)
+     db_path.parent.mkdir(parents=True, exist_ok=True)
+@@ -165,3 +174,52 @@ def get_issue(
+         ).fetchone()
+ 
+         return dict(row) if row is not None else None
++
++
++def read_issue_in_transaction(
++    connection: sqlite3.Connection,
++    issue_id: int,
++) -> dict | None:
++    row = connection.execute(
++        """
++        SELECT id, title, description, status,
++               priority, assignee_id, created_at
++        FROM issues
++        WHERE id = ?
++        """,
++        (issue_id,),
++    ).fetchone()
++
++    return dict(row) if row is not None else None
++
++
++def update_issue_status(
++    connection: sqlite3.Connection,
++    issue_id: int,
++    status: str,
++) -> dict:
++    cursor = connection.execute(
++        """
++        UPDATE issues
++        SET status = ?
++        WHERE id = ?
++        """,
++        (status, issue_id),
++    )
++
++    if cursor.rowcount != 1:
++        raise sqlite3.DatabaseError(
++            "Issue status update failed"
++        )
++
++    issue = read_issue_in_transaction(
++        connection,
++        issue_id,
++    )
++
++    if issue is None:
++        raise sqlite3.DatabaseError(
++            "Updated issue could not be retrieved"
++        )
++
++    return issue
+diff --git a/app/routes.py b/app/routes.py
+index 72eb553..9903152 100644
+--- a/app/routes.py
++++ b/app/routes.py
+@@ -14,10 +14,13 @@ from app.schemas import (
+     HealthResponse,
+     IssueCreate,
+     IssueResponse,
++    IssueStatusUpdate,
+     UserResponse,
+ )
+ from app.services import (
++    InvalidStatusTransitionError,
+     IssueNotFoundError,
++    change_issue_status,
+     create_issue,
+     get_issue,
+     list_issues,
+@@ -268,6 +271,13 @@ class ContractRoute(APIRoute):
+                     "Заявку не знайдено",
+                 )
+ 
++            except InvalidStatusTransitionError as exception:
++                return error_response(
++                    409,
++                    "INVALID_STATUS_TRANSITION",
++                    str(exception),
++                )
++
+             except sqlite3.Error:
+                 return error_response(
+                     500,
+@@ -356,3 +366,27 @@ def read_issue(
+     )
+ 
+     return IssueResponse(**issue)
++
++
++@router.patch(
++    "/issues/{id}/status",
++    response_model=IssueResponse,
++    responses={
++        404: {"model": ErrorResponse},
++        409: {"model": ErrorResponse},
++    },
++)
++def patch_issue_status(
++    id: str,
++    payload: IssueStatusUpdate,
++    request: Request,
++) -> IssueResponse:
++    issue_id = parse_issue_id(id)
++
++    issue = change_issue_status(
++        request.app.state.db_path,
++        issue_id,
++        payload.status,
++    )
++
++    return IssueResponse(**issue)
+diff --git a/app/schemas.py b/app/schemas.py
+index bdf9eab..22ffe47 100644
+--- a/app/schemas.py
++++ b/app/schemas.py
+@@ -38,6 +38,15 @@ class IssueCreate(BaseModel):
+         return value
+ 
+ 
++class IssueStatusUpdate(BaseModel):
++    model_config = ConfigDict(
++        extra="forbid",
++        strict=True,
++    )
++
++    status: IssueStatus
++
++
+ class IssueResponse(BaseModel):
+     id: int
+     title: str
+diff --git a/app/services.py b/app/services.py
+index c0907ab..6df6900 100644
+--- a/app/services.py
++++ b/app/services.py
+@@ -2,13 +2,32 @@ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+ from app import database
+-from app.schemas import IssueCreate
++from app.schemas import IssueCreate, IssueStatus
++
++
++ALLOWED_STATUS_TRANSITIONS = {
++    "OPEN": {"IN_PROGRESS", "CLOSED"},
++    "IN_PROGRESS": {"CLOSED"},
++    "CLOSED": set(),
++}
+ 
+ 
+ class IssueNotFoundError(Exception):
+     pass
+ 
+ 
++class InvalidStatusTransitionError(Exception):
++    def __init__(
++        self,
++        current_status: str,
++        requested_status: str,
++    ):
++        super().__init__(
++            f"Перехід {current_status} -> "
++            f"{requested_status} заборонено"
++        )
++
++
+ def list_users(db_path: str | Path) -> list[dict]:
+     return database.get_users(db_path)
+ 
+@@ -49,3 +68,37 @@ def get_issue(
+         raise IssueNotFoundError()
+ 
+     return issue
++
++
++def change_issue_status(
++    db_path: str | Path,
++    issue_id: int,
++    requested_status: IssueStatus,
++) -> dict:
++    with database.write_transaction(db_path) as connection:
++        issue = database.read_issue_in_transaction(
++            connection,
++            issue_id,
++        )
++
++        if issue is None:
++            raise IssueNotFoundError()
++
++        current_status = issue["status"]
++
++        if requested_status == current_status:
++            return issue
++
++        if requested_status not in (
++            ALLOWED_STATUS_TRANSITIONS[current_status]
++        ):
++            raise InvalidStatusTransitionError(
++                current_status,
++                requested_status,
++            )
++
++        return database.update_issue_status(
++            connection,
++            issue_id,
++            requested_status,
++        )
+diff --git a/tests/test_persistence.py b/tests/test_persistence.py
+index 8702a69..2923143 100644
+--- a/tests/test_persistence.py
++++ b/tests/test_persistence.py
+@@ -36,3 +36,226 @@ def test_issue_persists_after_restart(db_path):
+ 
+         assert response.status_code == 201
+         assert response.json()["id"] > created["id"]
++
++
++def test_invalid_input_preserves_data(tmp_path):
++    from fastapi.testclient import TestClient
++
++    from app.main import create_app
++
++    db_path = tmp_path / "invalid-status-persistence.db"
++
++    with TestClient(create_app(db_path)) as client:
++        created = client.post(
++            "/issues",
++            json={
++                "title": "Persistence test issue",
++                "description": "Original description",
++                "priority": "high",
++            },
++        )
++
++        assert created.status_code == 201
++        issue = created.json()
++
++        list_before = client.get("/issues")
++        assert list_before.status_code == 200
++        before = list_before.json()
++
++        response = client.patch(
++            f"/issues/{issue['id']}/status",
++            json={"status": "REOPENED"},
++        )
++
++        assert response.status_code == 422
++        assert (
++            response.json()["error"]["code"]
++            == "VALIDATION_ERROR"
++        )
++
++        stored = client.get(
++            f"/issues/{issue['id']}"
++        )
++
++        assert stored.status_code == 200
++        assert stored.json() == issue
++        assert client.get("/issues").json() == before
++
++    with TestClient(create_app(db_path)) as client:
++        stored = client.get(
++            f"/issues/{issue['id']}"
++        )
++
++        assert stored.status_code == 200
++        assert stored.json() == issue
++        assert client.get("/issues").json() == before
++
++
++def test_forbidden_transition_preserves_data(tmp_path):
++    from fastapi.testclient import TestClient
++
++    from app.main import create_app
++
++    db_path = tmp_path / "forbidden-transition.db"
++
++    with TestClient(create_app(db_path)) as client:
++        created = client.post(
++            "/issues",
++            json={
++                "title": "Closed issue test",
++                "description": "Must remain unchanged",
++                "priority": "high",
++            },
++        )
++
++        assert created.status_code == 201
++        issue_id = created.json()["id"]
++
++        closed = client.patch(
++            f"/issues/{issue_id}/status",
++            json={"status": "CLOSED"},
++        )
++
++        assert closed.status_code == 200
++
++        before = closed.json()
++        assert before["status"] == "CLOSED"
++
++        for target in ("OPEN", "IN_PROGRESS"):
++            response = client.patch(
++                f"/issues/{issue_id}/status",
++                json={"status": target},
++            )
++
++            assert response.status_code == 409
++            assert (
++                response.json()["error"]["code"]
++                == "INVALID_STATUS_TRANSITION"
++            )
++            assert response.json()["error"]["details"] == []
++
++            stored = client.get(
++                f"/issues/{issue_id}"
++            )
++
++            assert stored.status_code == 200
++            assert stored.json() == before
++
++    with TestClient(create_app(db_path)) as client:
++        stored = client.get(
++            f"/issues/{issue_id}"
++        )
++
++        assert stored.status_code == 200
++        assert stored.json() == before
++        assert stored.json()["status"] == "CLOSED"
++
++
++def test_missing_issue_preserves_data(tmp_path):
++    from fastapi.testclient import TestClient
++
++    from app.main import create_app
++
++    db_path = tmp_path / "missing-status-issue.db"
++
++    with TestClient(create_app(db_path)) as client:
++        for title in ("First issue", "Second issue"):
++            created = client.post(
++                "/issues",
++                json={"title": title},
++            )
++
++            assert created.status_code == 201
++
++        initial = client.get("/issues")
++        assert initial.status_code == 200
++
++        before = initial.json()
++        assert len(before) == 2
++
++        missing_id = max(
++            issue["id"] for issue in before
++        ) + 1000
++
++        response = client.patch(
++            f"/issues/{missing_id}/status",
++            json={"status": "CLOSED"},
++        )
++
++        assert response.status_code == 404
++        assert (
++            response.json()["error"]["code"]
++            == "ISSUE_NOT_FOUND"
++        )
++        assert response.json()["error"]["details"] == []
++
++        stored = client.get("/issues")
++
++        assert stored.status_code == 200
++        assert stored.json() == before
++
++    with TestClient(create_app(db_path)) as client:
++        stored = client.get("/issues")
++
++        assert stored.status_code == 200
++        assert stored.json() == before
++
++
++def test_status_change_persists_after_restart(tmp_path):
++    from fastapi.testclient import TestClient
++
++    from app.main import create_app
++
++    db_path = tmp_path / "status-persistence.db"
++
++    with TestClient(create_app(db_path)) as client:
++        created = client.post(
++            "/issues",
++            json={
++                "title": "Persistent status",
++                "description": "Restart verification",
++                "priority": "high",
++            },
++        )
++
++        assert created.status_code == 201
++        initial = created.json()
++        issue_id = initial["id"]
++
++        progress = client.patch(
++            f"/issues/{issue_id}/status",
++            json={"status": "IN_PROGRESS"},
++        )
++
++        assert progress.status_code == 200
++        assert progress.json() == {
++            **initial,
++            "status": "IN_PROGRESS",
++        }
++
++        closed = client.patch(
++            f"/issues/{issue_id}/status",
++            json={"status": "CLOSED"},
++        )
++
++        assert closed.status_code == 200
++
++        expected = {
++            **initial,
++            "status": "CLOSED",
++        }
++
++        assert closed.json() == expected
++
++    with TestClient(create_app(db_path)) as client:
++        stored = client.get(
++            f"/issues/{issue_id}"
++        )
++
++        assert stored.status_code == 200
++        assert stored.json() == expected
++
++        issues = client.get("/issues")
++
++        assert issues.status_code == 200
++        assert issues.json() == [expected]
+diff --git a/tests/test_status.py b/tests/test_status.py
+new file mode 100644
+index 0000000..bd47c76
+--- /dev/null
++++ b/tests/test_status.py
+@@ -0,0 +1,517 @@
++import sqlite3
++
++import pytest
++from fastapi.testclient import TestClient
++
++from app import database
++from app.main import create_app
++
++
++@pytest.fixture
++def status_client(tmp_path):
++    db_path = tmp_path / "status-test.db"
++
++    with TestClient(create_app(db_path)) as client:
++        yield client
++
++
++def create_issue_for_status(client, status="OPEN"):
++    response = client.post(
++        "/issues",
++        json={
++            "title": "Status test issue",
++            "description": "Original description",
++            "priority": "high",
++        },
++    )
++
++    assert response.status_code == 201
++
++    issue = response.json()
++
++    if status != "OPEN":
++        response = client.patch(
++            f"/issues/{issue['id']}/status",
++            json={"status": status},
++        )
++
++        assert response.status_code == 200
++        issue = response.json()
++        assert issue["status"] == status
++
++    return issue
++
++
++def assert_status_error(response, status_code, error_code):
++    assert response.status_code == status_code
++
++    payload = response.json()
++
++    assert set(payload) == {"error"}
++
++    error = payload["error"]
++
++    assert set(error) == {"code", "message", "details"}
++    assert error["code"] == error_code
++    assert isinstance(error["message"], str)
++    assert error["message"]
++    assert isinstance(error["details"], list)
++
++    if status_code == 422:
++        assert error["details"]
++
++        for detail in error["details"]:
++            assert set(detail) == {
++                "location",
++                "field",
++                "message",
++            }
++            assert detail["location"] in {
++                "body",
++                "path",
++                "query",
++            }
++            assert (
++                detail["field"] is None
++                or isinstance(detail["field"], str)
++            )
++            assert isinstance(detail["message"], str)
++            assert detail["message"]
++    else:
++        assert error["details"] == []
++
++
++def assert_successful_transition(client, before, target):
++    response = client.patch(
++        f"/issues/{before['id']}/status",
++        json={"status": target},
++    )
++
++    assert response.status_code == 200
++
++    expected = {
++        **before,
++        "status": target,
++    }
++
++    assert response.json() == expected
++
++    stored = client.get(
++        f"/issues/{before['id']}"
++    )
++
++    assert stored.status_code == 200
++    assert stored.json() == expected
++
++
++def assert_rejected_transition(client, before, target):
++    response = client.patch(
++        f"/issues/{before['id']}/status",
++        json={"status": target},
++    )
++
++    assert_status_error(
++        response,
++        409,
++        "INVALID_STATUS_TRANSITION",
++    )
++
++    stored = client.get(
++        f"/issues/{before['id']}"
++    )
++
++    assert stored.status_code == 200
++    assert stored.json() == before
++
++
++# AC-04-01 / T09
++def test_status_open_to_in_progress(status_client):
++    issue = create_issue_for_status(
++        status_client,
++        "OPEN",
++    )
++
++    assert_successful_transition(
++        status_client,
++        issue,
++        "IN_PROGRESS",
++    )
++
++
++# AC-04-02 / T09
++def test_status_in_progress_to_closed(status_client):
++    issue = create_issue_for_status(
++        status_client,
++        "IN_PROGRESS",
++    )
++
++    assert_successful_transition(
++        status_client,
++        issue,
++        "CLOSED",
++    )
++
++
++# AC-04-03
++def test_status_open_to_closed(status_client):
++    issue = create_issue_for_status(
++        status_client,
++        "OPEN",
++    )
++
++    assert_successful_transition(
++        status_client,
++        issue,
++        "CLOSED",
++    )
++
++
++# AC-04-04 / T09
++@pytest.mark.parametrize(
++    "status",
++    ["OPEN", "IN_PROGRESS", "CLOSED"],
++)
++def test_status_same_no_change(status_client, status):
++    issue = create_issue_for_status(
++        status_client,
++        status,
++    )
++
++    db_path = status_client.app.state.db_path
++
++    with database.get_connection(db_path) as connection:
++        connection.execute(
++            """
++            CREATE TRIGGER reject_issue_update
++            BEFORE UPDATE ON issues
++            BEGIN
++                SELECT RAISE(
++                    ABORT,
++                    'Unexpected issue update'
++                );
++            END;
++            """
++        )
++
++    assert_successful_transition(
++        status_client,
++        issue,
++        status,
++    )
++
++
++# AC-04-05
++def test_status_in_progress_to_open_rejected(
++    status_client,
++):
++    issue = create_issue_for_status(
++        status_client,
++        "IN_PROGRESS",
++    )
++
++    assert_rejected_transition(
++        status_client,
++        issue,
++        "OPEN",
++    )
++
++
++# AC-04-06 / T10
++@pytest.mark.parametrize(
++    "target",
++    ["OPEN", "IN_PROGRESS"],
++)
++def test_status_closed_reverse_rejected(
++    status_client,
++    target,
++):
++    issue = create_issue_for_status(
++        status_client,
++        "CLOSED",
++    )
++
++    assert_rejected_transition(
++        status_client,
++        issue,
++        target,
++    )
++
++
++# AC-04-07
++@pytest.mark.parametrize(
++    "payload",
++    [
++        {"status": "REOPENED"},
++        {"status": "open"},
++        {"status": ""},
++        {"status": " OPEN "},
++        {"status": None},
++        {"status": 1},
++        {"status": True},
++        {"status": []},
++        {"status": {}},
++        {},
++        {"status": "OPEN", "priority": "high"},
++        {"status": "CLOSED", "id": 99},
++    ],
++)
++def test_status_invalid(status_client, payload):
++    issue = create_issue_for_status(
++        status_client,
++    )
++
++    response = status_client.patch(
++        f"/issues/{issue['id']}/status",
++        json=payload,
++    )
++
++    assert_status_error(
++        response,
++        422,
++        "VALIDATION_ERROR",
++    )
++
++    stored = status_client.get(
++        f"/issues/{issue['id']}"
++    )
++
++    assert stored.status_code == 200
++    assert stored.json() == issue
++
++
++# AC-04-08
++def test_status_missing_issue(status_client):
++    issue = create_issue_for_status(
++        status_client,
++    )
++
++    before = status_client.get("/issues").json()
++    missing_id = issue["id"] + 1000
++
++    response = status_client.patch(
++        f"/issues/{missing_id}/status",
++        json={"status": "CLOSED"},
++    )
++
++    assert_status_error(
++        response,
++        404,
++        "ISSUE_NOT_FOUND",
++    )
++
++    assert status_client.get("/issues").json() == before
++
++
++@pytest.mark.parametrize(
++    "invalid_id",
++    [
++        "0",
++        "-1",
++        "abc",
++        "1.0",
++        "9223372036854775808",
++    ],
++)
++def test_status_invalid_path_id(
++    status_client,
++    invalid_id,
++):
++    issue = create_issue_for_status(
++        status_client,
++    )
++
++    before = status_client.get("/issues").json()
++
++    response = status_client.patch(
++        f"/issues/{invalid_id}/status",
++        json={"status": "CLOSED"},
++    )
++
++    assert_status_error(
++        response,
++        422,
++        "VALIDATION_ERROR",
++    )
++
++    assert status_client.get("/issues").json() == before
++    assert status_client.get(
++        f"/issues/{issue['id']}"
++    ).json() == issue
++
++
++def test_status_validation_before_not_found(status_client):
++    issue = create_issue_for_status(
++        status_client,
++    )
++
++    missing_id = issue["id"] + 1000
++
++    response = status_client.patch(
++        f"/issues/{missing_id}/status",
++        json={"status": "REOPENED"},
++    )
++
++    assert_status_error(
++        response,
++        422,
++        "VALIDATION_ERROR",
++    )
++
++
++def test_status_validation_before_transition(status_client):
++    issue = create_issue_for_status(
++        status_client,
++        "CLOSED",
++    )
++
++    response = status_client.patch(
++        f"/issues/{issue['id']}/status",
++        json={
++            "status": "OPEN",
++            "unknown": True,
++        },
++    )
++
++    assert_status_error(
++        response,
++        422,
++        "VALIDATION_ERROR",
++    )
++
++    assert status_client.get(
++        f"/issues/{issue['id']}"
++    ).json() == issue
++
++
++@pytest.mark.parametrize(
++    "content",
++    [
++        "",
++        "{",
++        "null",
++        "[]",
++        '"OPEN"',
++        '{"status":"OPEN","status":"CLOSED"}',
++        '{"status":NaN}',
++    ],
++)
++def test_status_invalid_json(status_client, content):
++    issue = create_issue_for_status(
++        status_client,
++    )
++
++    response = status_client.patch(
++        f"/issues/{issue['id']}/status",
++        content=content,
++        headers={
++            "Content-Type": "application/json",
++        },
++    )
++
++    assert_status_error(
++        response,
++        422,
++        "VALIDATION_ERROR",
++    )
++
++    assert status_client.get(
++        f"/issues/{issue['id']}"
++    ).json() == issue
++
++
++def test_status_invalid_content_type(status_client):
++    issue = create_issue_for_status(
++        status_client,
++    )
++
++    response = status_client.patch(
++        f"/issues/{issue['id']}/status",
++        content='{"status":"CLOSED"}',
++        headers={"Content-Type": "text/plain"},
++    )
++
++    assert_status_error(
++        response,
++        422,
++        "VALIDATION_ERROR",
++    )
++
++    assert status_client.get(
++        f"/issues/{issue['id']}"
++    ).json() == issue
++
++
++@pytest.mark.parametrize(
++    "query",
++    ["unknown=1", "status=OPEN&status=OPEN"],
++)
++def test_status_query_parameters_rejected(
++    status_client,
++    query,
++):
++    issue = create_issue_for_status(
++        status_client,
++    )
++
++    response = status_client.patch(
++        f"/issues/{issue['id']}/status?{query}",
++        json={"status": "CLOSED"},
++    )
++
++    assert_status_error(
++        response,
++        422,
++        "VALIDATION_ERROR",
++    )
++
++    assert status_client.get(
++        f"/issues/{issue['id']}"
++    ).json() == issue
++
++
++def test_status_update_failure_rolls_back(
++    status_client,
++    monkeypatch,
++):
++    issue = create_issue_for_status(
++        status_client,
++    )
++
++    original_update = database.update_issue_status
++
++    def failing_update(connection, issue_id, status):
++        original_update(
++            connection,
++            issue_id,
++            status,
++        )
++
++        raise sqlite3.OperationalError(
++            "Simulated failure after UPDATE"
++        )
++
++    monkeypatch.setattr(
++        database,
++        "update_issue_status",
++        failing_update,
++    )
++
++    response = status_client.patch(
++        f"/issues/{issue['id']}/status",
++        json={"status": "CLOSED"},
++    )
++
++    assert_status_error(
++        response,
++        500,
++        "INTERNAL_ERROR",
++    )
++
++    assert "Simulated failure" not in response.text
++
++    stored = status_client.get(
++        f"/issues/{issue['id']}"
++    )
++
++    assert stored.status_code == 200
++    assert stored.json() == issue
