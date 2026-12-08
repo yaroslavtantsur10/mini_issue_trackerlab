@@ -1,4 +1,4 @@
-
+﻿
 # Mini Issue Tracker
 
 ## Опис проєкту
@@ -73,3 +73,100 @@ AI-компонент формуватиме рекомендації, але н
 ## Репозиторій
 
 https://github.com/yaroslavtantsur10/mini_issue_trackerlab
+
+## Local development
+
+### Prerequisites
+
+- Python 3.11.9
+- Git
+
+### Installation
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-lock.txt
+```
+
+### Run the application
+
+```powershell
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+### Available endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /health | Application health check |
+| GET | /users | List predefined users |
+
+Swagger UI: http://127.0.0.1:8000/docs
+
+### Database
+
+The SQLite database is initialized automatically on application startup.
+
+Database file: `data/tracker.db`
+
+Tables:
+
+- `users`
+- `issues`
+- `comments`
+
+Predefined users:
+
+- Agent A (id: 1)
+- Agent B (id: 2)
+
+Database initialization is idempotent.
+Existing data is preserved after application restart.
+
+### Run tests
+
+```powershell
+python -m pytest -v
+python -m pytest --cov=app --cov-report=term-missing
+```
+
+### Code quality checks
+
+```powershell
+python -m ruff check app tests --select E4,E7,E9,F,I
+python -m bandit -r app
+```
+
+
+### Application skeleton verification
+
+| Check | Result |
+|-------|--------|
+| GET /health | Passed |
+| GET /users | Passed |
+| Swagger UI | Passed |
+| SQLite initialization | Passed |
+| Pytest | 8/8 tests passed |
+| Code coverage | 100% |
+| Ruff | All checks passed |
+| Bandit | No issues identified |
+
+A non-blocking HTTPX warning was observed during testing.
+All tests completed successfully.
+
+### Implementation status
+
+- [x] Lab 1 requirements and architecture
+- [x] API contract
+- [x] Tracker-slice Skill v0
+- [x] Skill activation evaluation
+- [x] Python environment setup
+- [x] FastAPI and SQLite skeleton
+- [ ] Slice A
+- [ ] Slice B
+- [ ] Slice C
+- [ ] Slice D
+- [ ] Skill refinement and final evaluation
+
+
