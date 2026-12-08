@@ -1,4 +1,4 @@
-﻿
+
 # Mini Issue Tracker
 
 ## Опис проєкту
@@ -163,10 +163,33 @@ All tests completed successfully.
 - [x] Skill activation evaluation
 - [x] Python environment setup
 - [x] FastAPI and SQLite skeleton
-- [ ] Slice A
+- [x] Slice A
 - [ ] Slice B
 - [ ] Slice C
 - [ ] Slice D
 - [ ] Skill refinement and final evaluation
 
+## Slice A - Create and read issues
 
+Implemented endpoints:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /issues | Create an issue |
+| GET | /issues | List issues |
+| GET | /issues/{id} | Get issue by ID |
+
+Issues are stored in SQLite and persist after application restart.
+
+New issues have OPEN status and medium priority by default.
+
+### Verification results
+
+- pytest: 75 passed, 1 warning
+- Coverage: 97%
+- Ruff: all checks passed
+- Bandit: no issues identified
+
+![Swagger UI - Slice A](docs/evidence/swagger-slice-a.png)
+
+Detailed report: [Lab 02](docs/lab-02.md)

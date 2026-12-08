@@ -1,4 +1,4 @@
-﻿import sqlite3
+import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -83,3 +83,85 @@ def get_users(db_path: str | Path) -> list[dict]:
         ).fetchall()
 
         return [dict(row) for row in rows]
+
+
+def insert_issue(
+    db_path: str | Path,
+    title: str,
+    description: str,
+    priority: str,
+    status: str,
+    created_at: str,
+) -> dict:
+    with get_connection(db_path) as connection:
+        cursor = connection.execute(
+            """
+            INSERT INTO issues (
+                title,
+                description,
+                priority,
+                status,
+                assignee_id,
+                created_at
+            )
+            VALUES (?, ?, ?, ?, NULL, ?)
+            """,
+            (
+                title,
+                description,
+                priority,
+                status,
+                created_at,
+            ),
+        )
+
+        row = connection.execute(
+            """
+            SELECT id, title, description, status,
+                   priority, assignee_id, created_at
+            FROM issues
+            WHERE id = ?
+            """,
+            (cursor.lastrowid,),
+        ).fetchone()
+
+        if row is None:
+            raise sqlite3.DatabaseError(
+                "Inserted issue could not be retrieved"
+            )
+
+        result = dict(row)
+
+    return result
+
+
+def get_issues(db_path: str | Path) -> list[dict]:
+    with get_connection(db_path) as connection:
+        rows = connection.execute(
+            """
+            SELECT id, title, description, status,
+                   priority, assignee_id, created_at
+            FROM issues
+            ORDER BY created_at ASC, id ASC
+            """
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+
+
+def get_issue(
+    db_path: str | Path,
+    issue_id: int,
+) -> dict | None:
+    with get_connection(db_path) as connection:
+        row = connection.execute(
+            """
+            SELECT id, title, description, status,
+                   priority, assignee_id, created_at
+            FROM issues
+            WHERE id = ?
+            """,
+            (issue_id,),
+        ).fetchone()
+
+        return dict(row) if row is not None else None
