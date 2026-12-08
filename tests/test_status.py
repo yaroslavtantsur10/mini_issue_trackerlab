@@ -1,4 +1,6 @@
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import pytest
 from fastapi.testclient import TestClient
@@ -515,3 +517,66 @@ def test_status_update_failure_rolls_back(
 
     assert stored.status_code == 200
     assert stored.json() == issue
+
+
+def test_concurrent_status_changes_are_atomic(status_client):
+    issue = create_issue_for_status(
+        status_client,
+        "OPEN",
+    )
+
+    barrier = Barrier(2, timeout=10)
+    status_url = f"/issues/{issue['id']}/status"
+
+    def send_status(target):
+        barrier.wait()
+
+        return status_client.patch(
+            status_url,
+            json={"status": target},
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        progress_future = executor.submit(
+            send_status,
+            "IN_PROGRESS",
+        )
+
+        closed_future = executor.submit(
+            send_status,
+            "CLOSED",
+        )
+
+        progress_response = progress_future.result(timeout=20)
+        closed_response = closed_future.result(timeout=20)
+
+    expected_closed = {
+        **issue,
+        "status": "CLOSED",
+    }
+
+    assert closed_response.status_code == 200
+    assert closed_response.json() == expected_closed
+
+    assert progress_response.status_code in {200, 409}
+
+    if progress_response.status_code == 200:
+        expected_progress = {
+            **issue,
+            "status": "IN_PROGRESS",
+        }
+
+        assert progress_response.json() == expected_progress
+    else:
+        assert_status_error(
+            progress_response,
+            409,
+            "INVALID_STATUS_TRANSITION",
+        )
+
+    stored = status_client.get(
+        f"/issues/{issue['id']}"
+    )
+
+    assert stored.status_code == 200
+    assert stored.json() == expected_closed

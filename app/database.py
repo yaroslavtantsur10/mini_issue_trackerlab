@@ -163,17 +163,7 @@ def get_issue(
     issue_id: int,
 ) -> dict | None:
     with get_connection(db_path) as connection:
-        row = connection.execute(
-            """
-            SELECT id, title, description, status,
-                   priority, assignee_id, created_at
-            FROM issues
-            WHERE id = ?
-            """,
-            (issue_id,),
-        ).fetchone()
-
-        return dict(row) if row is not None else None
+        return read_issue_in_transaction(connection, issue_id)
 
 
 def read_issue_in_transaction(
