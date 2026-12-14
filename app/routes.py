@@ -16,8 +16,10 @@ from app.schemas import (
     HealthResponse,
     IssueCreate,
     IssueResponse,
+    IssueStatus,
     IssueStatusUpdate,
     IssueUpdate,
+    Priority,
     UserResponse,
 )
 from app.services import (
@@ -108,10 +110,37 @@ def reject_invalid_constant(value):
     )
 
 
-async def validate_http_input(request: Request) -> None:
+def validate_issue_filter_query(request: Request) -> None:
+    allowed = {"status", "priority"}
+    seen = set()
+
+    for field, _ in request.query_params.multi_items():
+        if field not in allowed:
+            raise InputValidationError(
+                "query",
+                field,
+                "Query-параметр не підтримується",
+            )
+
+        if field in seen:
+            raise InputValidationError(
+                "query",
+                field,
+                "Query-параметр не може повторюватися",
+            )
+
+        seen.add(field)
+
+
+async def validate_http_input(
+    request: Request,
+    allow_issue_filters: bool = False,
+) -> None:
     query_params = request.query_params
 
-    if query_params:
+    if allow_issue_filters:
+        validate_issue_filter_query(request)
+    elif query_params:
         field = next(iter(query_params))
 
         raise InputValidationError(
@@ -257,7 +286,13 @@ class ContractRoute(APIRoute):
 
         async def handler(request: Request):
             try:
-                await validate_http_input(request)
+                await validate_http_input(
+                    request,
+                    allow_issue_filters=(
+                        self.path == "/issues"
+                        and request.method == "GET"
+                    ),
+                )
 
                 return await original_handler(request)
 
@@ -351,11 +386,17 @@ def post_issue(
     "/issues",
     response_model=list[IssueResponse],
 )
-def read_issues(request: Request) -> list[IssueResponse]:
+def read_issues(
+    request: Request,
+    status: IssueStatus | None = None,
+    priority: Priority | None = None,
+) -> list[IssueResponse]:
     return [
         IssueResponse(**issue)
         for issue in list_issues(
-            request.app.state.db_path
+            request.app.state.db_path,
+            status=status,
+            priority=priority,
         )
     ]
 

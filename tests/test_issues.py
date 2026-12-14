@@ -1048,3 +1048,498 @@ def test_matches_priority(priority, value, expected):
 
     assert matches_priority(issue, value) is expected
     assert issue == original
+
+
+# Slice D: list filtering.
+@pytest.fixture
+def filter_issues(client):
+    combinations = [
+        ("OPEN", "low"),
+        ("OPEN", "high"),
+        ("IN_PROGRESS", "high"),
+        ("CLOSED", "medium"),
+    ]
+
+    issues = []
+
+    for index, (status, priority) in enumerate(
+        combinations,
+        start=1,
+    ):
+        issue = create_issue(
+            client,
+            title=f"Filter issue {index}",
+            description="Filtering test",
+            priority=priority,
+        )
+
+        if status != "OPEN":
+            response = client.patch(
+                f"/issues/{issue['id']}/status",
+                json={"status": status},
+            )
+
+            assert response.status_code == 200
+            assert response.json() == {
+                **issue,
+                "status": status,
+            }
+
+            issue = response.json()
+
+        issues.append(issue)
+
+    return issues
+
+
+# AC-02-03 / T04
+@pytest.mark.parametrize(
+    ("status", "expected_indices"),
+    [
+        ("OPEN", [0, 1]),
+        ("IN_PROGRESS", [2]),
+        ("CLOSED", [3]),
+    ],
+)
+def test_filter_status(
+    client,
+    filter_issues,
+    status,
+    expected_indices,
+):
+    response = client.get(
+        "/issues",
+        params={"status": status},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == [
+        filter_issues[index]
+        for index in expected_indices
+    ]
+
+
+# AC-02-04 / T05
+@pytest.mark.parametrize(
+    ("priority", "expected_indices"),
+    [
+        ("low", [0]),
+        ("medium", [3]),
+        ("high", [1, 2]),
+    ],
+)
+def test_filter_priority(
+    client,
+    filter_issues,
+    priority,
+    expected_indices,
+):
+    response = client.get(
+        "/issues",
+        params={"priority": priority},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == [
+        filter_issues[index]
+        for index in expected_indices
+    ]
+
+
+# AC-02-05 / T06
+@pytest.mark.parametrize(
+    ("status", "priority", "expected_indices"),
+    [
+        ("OPEN", "low", [0]),
+        ("OPEN", "medium", []),
+        ("OPEN", "high", [1]),
+        ("IN_PROGRESS", "low", []),
+        ("IN_PROGRESS", "medium", []),
+        ("IN_PROGRESS", "high", [2]),
+        ("CLOSED", "low", []),
+        ("CLOSED", "medium", [3]),
+        ("CLOSED", "high", []),
+    ],
+)
+def test_filter_status_and_priority(
+    client,
+    filter_issues,
+    status,
+    priority,
+    expected_indices,
+):
+    response = client.get(
+        "/issues",
+        params={
+            "status": status,
+            "priority": priority,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == [
+        filter_issues[index]
+        for index in expected_indices
+    ]
+
+
+# AC-02-06 / T04, T06
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"status": "CLOSED"},
+        {"priority": "low"},
+        {"status": "OPEN", "priority": "low"},
+    ],
+)
+def test_filter_no_matches(client, params):
+    issue = create_issue(
+        client,
+        title="Existing issue",
+        priority="high",
+    )
+
+    response = client.get(
+        "/issues",
+        params=params,
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+    assert client.get("/issues").json() == [issue]
+
+
+# AC-02-08 / T04, T05
+@pytest.mark.parametrize(
+    ("query", "field"),
+    [
+        ("status=UNKNOWN", "status"),
+        ("status=open", "status"),
+        ("status=Open", "status"),
+        ("status=", "status"),
+        ("status=null", "status"),
+        ("status=1", "status"),
+        ("status=%20OPEN", "status"),
+        ("status=OPEN%20", "status"),
+        ("priority=urgent", "priority"),
+        ("priority=HIGH", "priority"),
+        ("priority=High", "priority"),
+        ("priority=", "priority"),
+        ("priority=null", "priority"),
+        ("priority=1", "priority"),
+        ("priority=%20high", "priority"),
+        ("priority=high%20", "priority"),
+        ("status=OPEN&priority=urgent", "priority"),
+        ("status=UNKNOWN&priority=high", "status"),
+    ],
+)
+def test_filter_invalid(client, filter_issues, query, field):
+    response = client.get(f"/issues?{query}")
+
+    error = assert_error(
+        response,
+        422,
+        "VALIDATION_ERROR",
+    )
+
+    assert any(
+        detail["location"] == "query"
+        and detail["field"] == field
+        for detail in error["details"]
+    )
+
+    assert client.get("/issues").json() == filter_issues
+
+
+@pytest.mark.parametrize(
+    ("query", "field"),
+    [
+        ("unknown=value", "unknown"),
+        ("assignee_id=1", "assignee_id"),
+        ("Status=OPEN", "Status"),
+        ("Priority=high", "Priority"),
+        ("status=OPEN&unknown=value", "unknown"),
+        ("priority=high&unknown=value", "unknown"),
+    ],
+)
+def test_filter_unknown_query(
+    client,
+    filter_issues,
+    query,
+    field,
+):
+    response = client.get(f"/issues?{query}")
+
+    error = assert_error(
+        response,
+        422,
+        "VALIDATION_ERROR",
+    )
+
+    assert any(
+        detail["location"] == "query"
+        and detail["field"] == field
+        for detail in error["details"]
+    )
+
+    assert client.get("/issues").json() == filter_issues
+
+
+@pytest.mark.parametrize(
+    ("query", "field"),
+    [
+        ("status=OPEN&status=OPEN", "status"),
+        ("status=OPEN&status=CLOSED", "status"),
+        ("status=OPEN&status=", "status"),
+        ("priority=high&priority=high", "priority"),
+        ("priority=low&priority=high", "priority"),
+        ("priority=high&priority=", "priority"),
+        (
+            "status=OPEN&priority=high&status=OPEN",
+            "status",
+        ),
+        (
+            "priority=high&status=OPEN&priority=high",
+            "priority",
+        ),
+        ("status=OPEN&%73tatus=OPEN", "status"),
+    ],
+)
+def test_filter_duplicate_query(
+    client,
+    filter_issues,
+    query,
+    field,
+):
+    response = client.get(f"/issues?{query}")
+
+    error = assert_error(
+        response,
+        422,
+        "VALIDATION_ERROR",
+    )
+
+    assert any(
+        detail["location"] == "query"
+        and detail["field"] == field
+        for detail in error["details"]
+    )
+
+    assert client.get("/issues").json() == filter_issues
+
+
+# AC-02-01 regression.
+def test_filter_omitted_parameters(client, filter_issues):
+    response = client.get("/issues")
+
+    assert response.status_code == 200
+    assert response.json() == filter_issues
+
+
+def test_filter_parameter_order(client, filter_issues):
+    first = client.get(
+        "/issues?status=OPEN&priority=high"
+    )
+
+    second = client.get(
+        "/issues?priority=high&status=OPEN"
+    )
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.json() == [filter_issues[1]]
+    assert second.json() == first.json()
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {},
+        {"status": "OPEN"},
+        {"priority": "high"},
+        {"status": "OPEN", "priority": "high"},
+    ],
+)
+def test_filter_empty_database(client, params):
+    response = client.get(
+        "/issues",
+        params=params,
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+# AC-02-09 regression: order must survive filtering.
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"status": "OPEN"},
+        {"priority": "high"},
+        {"status": "OPEN", "priority": "high"},
+    ],
+)
+def test_filter_preserves_order(client, db_path, params):
+    timestamp = "2026-01-15T10:00:00.000000Z"
+    earlier = "2026-01-15T09:59:00.000000Z"
+
+    with database.get_connection(db_path) as connection:
+        connection.executemany(
+            """
+            INSERT INTO issues (
+                id,
+                title,
+                status,
+                priority,
+                created_at
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            [
+                (20, "Issue twenty", "OPEN", "high", timestamp),
+                (10, "Issue ten", "OPEN", "high", timestamp),
+                (30, "Earlier issue", "OPEN", "high", earlier),
+                (40, "Excluded issue", "CLOSED", "low", earlier),
+            ],
+        )
+
+    response = client.get(
+        "/issues",
+        params=params,
+    )
+
+    assert response.status_code == 200
+
+    assert [
+        issue["id"]
+        for issue in response.json()
+    ] == [30, 10, 20]
+
+
+def test_filter_does_not_modify_issues(client, filter_issues):
+    before = client.get("/issues").json()
+
+    response = client.get(
+        "/issues?status=OPEN&priority=high"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == [filter_issues[1]]
+
+    response = client.get("/issues")
+
+    assert response.status_code == 200
+    assert response.json() == before
+
+    for issue in filter_issues:
+        stored = client.get(f"/issues/{issue['id']}")
+        assert stored.status_code == 200
+        assert stored.json() == issue
+
+
+def test_filter_get_with_body_rejected(client, filter_issues):
+    response = client.request(
+        "GET",
+        "/issues?status=OPEN",
+        json={"unexpected": True},
+    )
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+    assert client.get("/issues").json() == filter_issues
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/health?status=OPEN",
+        "/users?priority=high",
+    ],
+)
+def test_filter_not_allowed_on_other_routes(client, path):
+    response = client.get(path)
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    ["", "/comments"],
+)
+def test_filter_not_allowed_on_issue_routes(client, suffix):
+    issue = create_issue(client, title="Existing issue")
+
+    response = client.get(
+        f"/issues/{issue['id']}{suffix}?status=OPEN"
+    )
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+
+
+@pytest.mark.parametrize("method", ["POST", "PATCH"])
+def test_filter_not_allowed_on_write_routes(client, method):
+    issue = create_issue(client, title="Existing issue")
+
+    if method == "POST":
+        path = "/issues?priority=high"
+        payload = {"title": "New issue"}
+    else:
+        path = f"/issues/{issue['id']}?status=OPEN"
+        payload = {"title": "Updated issue"}
+
+    response = client.request(
+        method,
+        path,
+        json=payload,
+    )
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+    assert client.get("/issues").json() == [issue]
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "status=INVALID",
+        "priority=INVALID",
+        "status=OPEN&status=CLOSED",
+        "unknown=value",
+    ],
+)
+def test_filter_validation_precedes_database_read(
+    client,
+    monkeypatch,
+    query,
+):
+    def unexpected_read(*args, **kwargs):
+        pytest.fail(
+            "Invalid filters must be rejected before database access"
+        )
+
+    monkeypatch.setattr(
+        database,
+        "get_issues",
+        unexpected_read,
+    )
+
+    response = client.get(f"/issues?{query}")
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+
+
+def test_filter_database_error(client, monkeypatch):
+    def fail(*args, **kwargs):
+        raise sqlite3.OperationalError("private SQL details")
+
+    monkeypatch.setattr(
+        database,
+        "get_issues",
+        fail,
+    )
+
+    response = client.get(
+        "/issues?status=OPEN&priority=high"
+    )
+
+    assert_error(response, 500, "INTERNAL_ERROR")
+    assert "private SQL details" not in response.text
+    assert "traceback" not in response.text.lower()

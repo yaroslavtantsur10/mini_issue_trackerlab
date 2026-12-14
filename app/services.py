@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app import database
-from app.schemas import CommentCreate, IssueCreate, IssueStatus, IssueUpdate
+from app.schemas import CommentCreate, IssueCreate, IssueStatus, IssueUpdate, Priority
 
 ALLOWED_STATUS_TRANSITIONS = {
     "OPEN": {"IN_PROGRESS", "CLOSED"},
@@ -50,8 +50,19 @@ def create_issue(
     )
 
 
-def list_issues(db_path: str | Path) -> list[dict]:
-    return database.get_issues(db_path)
+def list_issues(
+    db_path: str | Path,
+    status: IssueStatus | None = None,
+    priority: Priority | None = None,
+) -> list[dict]:
+    issues = database.get_issues(db_path)
+
+    return [
+        issue
+        for issue in issues
+        if matches_status(issue, status)
+        and matches_priority(issue, priority)
+    ]
 
 
 def get_issue(
