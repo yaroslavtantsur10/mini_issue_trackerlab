@@ -7,7 +7,7 @@ from app.schemas import CommentCreate, IssueCreate, IssueStatus, IssueUpdate, Pr
 ALLOWED_STATUS_TRANSITIONS = {
     "OPEN": {"IN_PROGRESS", "CLOSED"},
     "IN_PROGRESS": {"CLOSED"},
-    "CLOSED": {"OPEN"},
+    "CLOSED": set(),
 }
 
 
