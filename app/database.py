@@ -251,3 +251,62 @@ def update_issue_fields(
         raise sqlite3.DatabaseError("Updated issue could not be read")
 
     return issue
+
+
+def insert_comment(
+    connection: sqlite3.Connection,
+    issue_id: int,
+    author_id: int,
+    text: str,
+    created_at: str,
+) -> dict:
+    cursor = connection.execute(
+        """
+        INSERT INTO comments (
+            issue_id,
+            author_id,
+            text,
+            created_at
+        )
+        VALUES (?, ?, ?, ?)
+        """,
+        (
+            issue_id,
+            author_id,
+            text,
+            created_at,
+        ),
+    )
+
+    row = connection.execute(
+        """
+        SELECT id, issue_id, author_id, text, created_at
+        FROM comments
+        WHERE id = ?
+        """,
+        (cursor.lastrowid,),
+    ).fetchone()
+
+    if row is None:
+        raise sqlite3.DatabaseError(
+            "Inserted comment could not be retrieved"
+        )
+
+    return dict(row)
+
+
+def get_comments_for_issue(
+    connection: sqlite3.Connection,
+    issue_id: int,
+) -> list[dict]:
+    rows = connection.execute(
+        """
+        SELECT id, issue_id, author_id, text, created_at
+        FROM comments
+        WHERE issue_id = ?
+        ORDER BY created_at ASC, id ASC
+        """,
+        (issue_id,),
+    ).fetchall()
+
+    return [dict(row) for row in rows]

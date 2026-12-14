@@ -8,6 +8,8 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 
 from app.schemas import (
+    CommentCreate,
+    CommentResponse,
     ErrorDetail,
     ErrorInfo,
     ErrorResponse,
@@ -23,8 +25,10 @@ from app.services import (
     IssueClosedError,
     IssueNotFoundError,
     change_issue_status,
+    create_comment,
     create_issue,
     get_issue,
+    list_comments,
     list_issues,
     list_users,
     update_issue,
@@ -423,3 +427,51 @@ def patch_issue(
     )
 
     return IssueResponse(**issue)
+
+
+@router.post(
+    "/issues/{id}/comments",
+    response_model=CommentResponse,
+    status_code=201,
+    responses={
+        404: {"model": ErrorResponse},
+    },
+)
+def post_comment(
+    id: str,
+    payload: CommentCreate,
+    request: Request,
+) -> CommentResponse:
+    issue_id = parse_issue_id(id)
+
+    comment = create_comment(
+        request.app.state.db_path,
+        issue_id,
+        payload,
+    )
+
+    return CommentResponse(**comment)
+
+
+@router.get(
+    "/issues/{id}/comments",
+    response_model=list[CommentResponse],
+    responses={
+        404: {"model": ErrorResponse},
+    },
+)
+def read_comments(
+    id: str,
+    request: Request,
+) -> list[CommentResponse]:
+    issue_id = parse_issue_id(id)
+
+    comments = list_comments(
+        request.app.state.db_path,
+        issue_id,
+    )
+
+    return [
+        CommentResponse(**comment)
+        for comment in comments
+    ]

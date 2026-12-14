@@ -96,3 +96,29 @@ class IssueUpdate(BaseModel):
         if not self.model_fields_set:
             raise ValueError("At least one field must be provided")
         return self
+
+
+class CommentCreate(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+    )
+
+    author_id: int = Field(ge=1, le=2)
+    text: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("text")
+    @classmethod
+    def validate_text(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Comment must not be blank")
+
+        return value
+
+
+class CommentResponse(BaseModel):
+    id: int
+    issue_id: int
+    author_id: int
+    text: str
+    created_at: str

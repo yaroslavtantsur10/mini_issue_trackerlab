@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app import database
-from app.schemas import IssueCreate, IssueStatus, IssueUpdate
+from app.schemas import CommentCreate, IssueCreate, IssueStatus, IssueUpdate
 
 ALLOWED_STATUS_TRANSITIONS = {
     "OPEN": {"IN_PROGRESS", "CLOSED"},
@@ -136,4 +136,46 @@ def update_issue(
             connection,
             issue_id,
             changes,
+        )
+
+
+def create_comment(
+    db_path: str | Path,
+    issue_id: int,
+    payload: CommentCreate,
+) -> dict:
+    with database.write_transaction(db_path) as connection:
+        issue = database.read_issue_in_transaction(
+            connection,
+            issue_id,
+        )
+
+        if issue is None:
+            raise IssueNotFoundError()
+
+        return database.insert_comment(
+            connection=connection,
+            issue_id=issue_id,
+            author_id=payload.author_id,
+            text=payload.text,
+            created_at=utc_timestamp(),
+        )
+
+
+def list_comments(
+    db_path: str | Path,
+    issue_id: int,
+) -> list[dict]:
+    with database.get_connection(db_path) as connection:
+        issue = database.read_issue_in_transaction(
+            connection,
+            issue_id,
+        )
+
+        if issue is None:
+            raise IssueNotFoundError()
+
+        return database.get_comments_for_issue(
+            connection,
+            issue_id,
         )

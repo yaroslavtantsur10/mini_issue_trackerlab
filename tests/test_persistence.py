@@ -362,3 +362,198 @@ def test_invalid_patch_atomic_after_restart(db_path):
         assert response.status_code == 200
         assert response.json() == expected
         assert client.get("/issues").json() == [expected]
+
+
+# AC-07-02 / T13
+def test_issue_changes_comments_persist_after_restart(db_path):
+    with TestClient(create_app(db_path)) as client:
+        response = client.post(
+            "/issues",
+            json={
+                "title": "Original issue",
+                "description": "Original description",
+                "priority": "low",
+            },
+        )
+
+        assert response.status_code == 201
+        original = response.json()
+
+        issue_path = f"/issues/{original['id']}"
+        comments_path = f"{issue_path}/comments"
+
+        changes = {
+            "title": "Updated issue",
+            "description": "Updated description",
+            "priority": "high",
+            "assignee_id": 2,
+        }
+
+        response = client.patch(
+            issue_path,
+            json=changes,
+        )
+
+        assert response.status_code == 200
+
+        expected_issue = {
+            **original,
+            **changes,
+        }
+
+        assert response.json() == expected_issue
+
+        response = client.patch(
+            f"{issue_path}/status",
+            json={"status": "IN_PROGRESS"},
+        )
+
+        assert response.status_code == 200
+
+        expected_issue = {
+            **expected_issue,
+            "status": "IN_PROGRESS",
+        }
+
+        assert response.json() == expected_issue
+
+        first_text = "  Comment before closing  "
+
+        response = client.post(
+            comments_path,
+            json={
+                "author_id": 1,
+                "text": first_text,
+            },
+        )
+
+        assert response.status_code == 201
+
+        first_comment = response.json()
+
+        assert first_comment["issue_id"] == original["id"]
+        assert first_comment["author_id"] == 1
+        assert first_comment["text"] == first_text
+
+        response = client.patch(
+            f"{issue_path}/status",
+            json={"status": "CLOSED"},
+        )
+
+        assert response.status_code == 200
+
+        expected_issue = {
+            **expected_issue,
+            "status": "CLOSED",
+        }
+
+        assert response.json() == expected_issue
+
+        second_text = "  Comment after closing  "
+
+        response = client.post(
+            comments_path,
+            json={
+                "author_id": 2,
+                "text": second_text,
+            },
+        )
+
+        assert response.status_code == 201
+
+        second_comment = response.json()
+
+        assert second_comment["issue_id"] == original["id"]
+        assert second_comment["author_id"] == 2
+        assert second_comment["text"] == second_text
+        assert second_comment["id"] > first_comment["id"]
+
+        expected_comments = sorted(
+            [first_comment, second_comment],
+            key=lambda comment: (
+                comment["created_at"],
+                comment["id"],
+            ),
+        )
+
+        assert client.get(issue_path).json() == expected_issue
+        assert client.get(comments_path).json() == expected_comments
+
+    with TestClient(create_app(db_path)) as client:
+        response = client.get(issue_path)
+
+        assert response.status_code == 200
+        assert response.json() == expected_issue
+
+        response = client.get("/issues")
+
+        assert response.status_code == 200
+        assert response.json() == [expected_issue]
+
+        response = client.get(comments_path)
+
+        assert response.status_code == 200
+        assert response.json() == expected_comments
+
+        response = client.get("/users")
+
+        assert response.status_code == 200
+        assert response.json() == [
+            {"id": 1, "name": "Agent A"},
+            {"id": 2, "name": "Agent B"},
+        ]
+
+
+def test_invalid_comment_preserves_data_after_restart(db_path):
+    with TestClient(create_app(db_path)) as client:
+        response = client.post(
+            "/issues",
+            json={"title": "Comment persistence"},
+        )
+
+        assert response.status_code == 201
+        original = response.json()
+
+        issue_path = f"/issues/{original['id']}"
+        comments_path = f"{issue_path}/comments"
+
+        response = client.post(
+            comments_path,
+            json={
+                "author_id": 1,
+                "text": "  Original comment  ",
+            },
+        )
+
+        assert response.status_code == 201
+        original_comment = response.json()
+
+        response = client.post(
+            comments_path,
+            json={
+                "author_id": 3,
+                "text": "Invalid author",
+            },
+        )
+
+        assert response.status_code == 422
+        assert (
+            response.json()["error"]["code"]
+            == "VALIDATION_ERROR"
+        )
+
+        assert client.get(comments_path).json() == [
+            original_comment
+        ]
+        assert client.get(issue_path).json() == original
+
+    with TestClient(create_app(db_path)) as client:
+        response = client.get(issue_path)
+
+        assert response.status_code == 200
+        assert response.json() == original
+
+        response = client.get(comments_path)
+
+        assert response.status_code == 200
+        assert response.json() == [original_comment]
