@@ -1,0 +1,28 @@
+ M .agents/skills/tracker-slice/references/slices.md
+ M README.md
+ M docs/ai-log.md
+ M docs/traceability.csv
+?? docs/lab-04.md
+?? reports/lr4/evaluate_lr4.ps1
+?? reports/lr4/evaluation/20261214T191559290699Z/baseline-results.jsonl
+?? reports/lr4/evaluation/20261214T191559290699Z/error-analysis.md
+?? reports/lr4/evaluation/20261214T191559290699Z/frozen-version.json
+?? reports/lr4/evaluation/20261214T191559290699Z/metrics.json
+?? reports/lr4/evaluation/20261214T191559290699Z/metrics.md
+?? reports/lr4/evaluation/20261214T191559290699Z/mock-scenarios.jsonl
+?? reports/lr4/evaluation/20261214T191559290699Z/run-summary.json
+?? reports/lr4/evaluation/20261214T191559290699Z/security-comparison.json
+?? reports/lr4/evaluation/20261214T191559290699Z/security-results.jsonl
+?? reports/lr4/evaluation/20261214T191559290699Z/summary-review.json
+?? reports/lr4/evaluation/20261214T191559290699Z/summary-review.md
+?? reports/lr4/final-verification/20261214T193021276148Z/bandit-final.json
+?? reports/lr4/final-verification/20261214T193021276148Z/defense-notes.md
+?? reports/lr4/final-verification/20261214T193021276148Z/frozen-verification.json
+?? reports/lr4/final-verification/20261214T193021276148Z/publication-audit.json
+?? reports/lr4/final-verification/20261214T193021276148Z/publication-manifest.json
+?? reports/lr4/final-verification/20261214T193021276148Z/run-summary.json
+?? reports/lr4/final-verification/20261214T193021276148Z/summary-review-confirmed.json
+?? reports/lr4/final-verification/20261214T193703382228Z/run-summary.json
+?? reports/lr4/finalize_lr4.ps1
+?? reports/lr4/finalize_lr4_v1.ps1
+?? scripts/evaluate_triage.py

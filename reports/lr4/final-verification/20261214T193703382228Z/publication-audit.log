@@ -1,0 +1,34 @@
+Audit: PASS
+Candidates: 244
+Findings: 0
+Ignored LR4 logs: 28
+
+Ignored report paths requiring explicit git add -f:
+reports/lr4/core-preparation/20261214T183545792052Z/bandit-core.log
+reports/lr4/core-preparation/20261214T183545792052Z/pytest-all.log
+reports/lr4/core-preparation/20261214T183545792052Z/pytest-triage-core.log
+reports/lr4/core-preparation/20261214T183545792052Z/ruff-default.log
+reports/lr4/core-preparation/20261214T183545792052Z/ruff-inherited.log
+reports/lr4/final-verification/20261214T193021276148Z/bandit-final.log
+reports/lr4/final-verification/20261214T193021276148Z/git-status-after.log
+reports/lr4/final-verification/20261214T193021276148Z/git-status-before.log
+reports/lr4/final-verification/20261214T193021276148Z/publication-audit.log
+reports/lr4/final-verification/20261214T193021276148Z/pytest-final.log
+reports/lr4/final-verification/20261214T193021276148Z/ruff-evaluator-imports.log
+reports/lr4/final-verification/20261214T193021276148Z/ruff-full-diagnostic.log
+reports/lr4/final-verification/20261214T193021276148Z/ruff-inherited.log
+reports/lr4/final-verification/20261214T193021276148Z/ruff-lr4.log
+reports/lr4/final-verification/20261214T193703382228Z/bandit-final.log
+reports/lr4/final-verification/20261214T193703382228Z/git-status-after.log
+reports/lr4/final-verification/20261214T193703382228Z/git-status-before.log
+reports/lr4/final-verification/20261214T193703382228Z/publication-audit.log
+reports/lr4/final-verification/20261214T193703382228Z/pytest-final.log
+reports/lr4/final-verification/20261214T193703382228Z/ruff-evaluator-imports.log
+reports/lr4/final-verification/20261214T193703382228Z/ruff-full-diagnostic.log
+reports/lr4/final-verification/20261214T193703382228Z/ruff-inherited.log
+reports/lr4/final-verification/20261214T193703382228Z/ruff-lr4.log
+reports/lr4/service-preparation/20261214T184659743382Z/bandit-service.log
+reports/lr4/service-preparation/20261214T184659743382Z/pytest-all.log
+reports/lr4/service-preparation/20261214T184659743382Z/pytest-triage-service.log
+reports/lr4/service-preparation/20261214T184659743382Z/ruff-inherited.log
+reports/lr4/service-preparation/20261214T184659743382Z/ruff-lr4.log

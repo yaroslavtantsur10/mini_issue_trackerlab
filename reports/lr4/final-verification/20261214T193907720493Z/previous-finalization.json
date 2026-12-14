@@ -1,0 +1,152 @@
+{
+  "status": "FOUND",
+  "student_reported": {
+    "status": "FAIL",
+    "pytest": {
+      "passed": 518,
+      "seconds": 37.31
+    },
+    "full_ruff_findings": 38,
+    "example_evaluator_codes": [
+      "ISC004",
+      "UP017",
+      "BLE001"
+    ],
+    "ruff_inherited": "PASS",
+    "ruff_evaluator_imports": "PASS",
+    "bandit_findings": 0,
+    "frozen_files_and_index_unchanged": true,
+    "publication_audit": "PASS",
+    "ignored_lr4_logs": 19,
+    "source": "Student's account of first finalization, not a new measurement"
+  },
+  "directory": "reports/lr4/final-verification/20261214T193021276148Z",
+  "summary": "reports/lr4/final-verification/20261214T193021276148Z/run-summary.json",
+  "previous_status": "FAIL",
+  "pytest": {
+    "passed": 518,
+    "seconds": 37.31
+  },
+  "full_ruff_findings": 38,
+  "checks": {
+    "pytest-final": {
+      "exit_code": 0,
+      "duration_seconds": 37.952041,
+      "log": "pytest-final.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q"
+      ]
+    },
+    "ruff-inherited": {
+      "exit_code": 0,
+      "duration_seconds": 0.093504,
+      "log": "ruff-inherited.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "--select",
+        "E4,E7,E9,F,I"
+      ]
+    },
+    "ruff-lr4": {
+      "exit_code": 1,
+      "duration_seconds": 0.10115,
+      "log": "ruff-lr4.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app/triage",
+        "tests/test_triage_api.py",
+        "tests/test_triage_core.py",
+        "tests/test_triage_service.py",
+        "scripts/evaluate_triage.py"
+      ]
+    },
+    "ruff-evaluator-imports": {
+      "exit_code": 0,
+      "duration_seconds": 0.097067,
+      "log": "ruff-evaluator-imports.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "scripts/evaluate_triage.py",
+        "--select",
+        "E4,E7,E9,F,I"
+      ]
+    },
+    "ruff-full-diagnostic": {
+      "exit_code": 1,
+      "duration_seconds": 0.113352,
+      "log": "ruff-full-diagnostic.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "blocking": false
+    },
+    "bandit-final": {
+      "exit_code": 0,
+      "duration_seconds": 0.24058,
+      "log": "bandit-final.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "bandit",
+        "-r",
+        "app",
+        "-f",
+        "json",
+        "-o",
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\reports\\lr4\\final-verification\\20261214T193021276148Z\\bandit-final.json"
+      ]
+    }
+  },
+  "logs": {
+    "ruff-lr4": {
+      "path": "reports/lr4/final-verification/20261214T193021276148Z/ruff-lr4.log",
+      "findings": 17,
+      "exit_code": 1
+    },
+    "ruff-full-diagnostic": {
+      "path": "reports/lr4/final-verification/20261214T193021276148Z/ruff-full-diagnostic.log",
+      "findings": 38,
+      "exit_code": 1
+    }
+  },
+  "bandit_findings": 0,
+  "frozen_files_and_index_unchanged": true,
+  "publication_audit": "PASS",
+  "ignored_lr4_logs": 19,
+  "sha256": {
+    "reports/lr4/final-verification/20261214T193021276148Z/bandit-final.json": "5d853fe7fa0e7000b95c5da9cf6993fde921faf0c840fce41d8bce0428c9cfcb",
+    "reports/lr4/final-verification/20261214T193021276148Z/bandit-final.log": "3c82ddf7a097d5f06931c3a35743f8149dd08c3ecb4bb0e29496d48fbc07d4bd",
+    "reports/lr4/final-verification/20261214T193021276148Z/defense-notes.md": "e133e9f8d5cb4b2047195c1e9d76a6c5bb971ce540e80762405b487d75e05d61",
+    "reports/lr4/final-verification/20261214T193021276148Z/frozen-verification.json": "8967e92c1f60cde1cae48fc7c456a236c132fbc30a94923b2c3c11da9b05a2dd",
+    "reports/lr4/final-verification/20261214T193021276148Z/git-status-after.log": "f8956368979842dbfc9593365df6e724cb4f650c676cd85ac3f4040f682e4ec0",
+    "reports/lr4/final-verification/20261214T193021276148Z/git-status-before.log": "c27b6199e9dbb6528ced3c32b4515834e770be36823cd44ecf85a6a8ff8edf3a",
+    "reports/lr4/final-verification/20261214T193021276148Z/publication-audit.json": "7a5aca4515cd62ba4ad1731d45857695f20f071e71c0252698781eca995904f4",
+    "reports/lr4/final-verification/20261214T193021276148Z/publication-audit.log": "310093783c358b9f402e1cc0f7ca8a6c1a9c107e88472b869b75f1191c7c312e",
+    "reports/lr4/final-verification/20261214T193021276148Z/publication-manifest.json": "4781ae5b856a810454067d4a02711c2338b9b403902a3c32f2daa000294893c0",
+    "reports/lr4/final-verification/20261214T193021276148Z/pytest-final.log": "077914451dc9b8fee0bbd2f1f18c0c3fa79ad729ea1c30c12d8c8bedbe45b794",
+    "reports/lr4/final-verification/20261214T193021276148Z/ruff-evaluator-imports.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "reports/lr4/final-verification/20261214T193021276148Z/ruff-full-diagnostic.log": "c131e3edff766cdaacf481a2e41b075b0b433fd2884238069f7d438ae10c04b4",
+    "reports/lr4/final-verification/20261214T193021276148Z/ruff-inherited.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "reports/lr4/final-verification/20261214T193021276148Z/ruff-lr4.log": "f62dc5134510fadab0326211c0945380f9190374a5ec8f21a3e763eee98fef5a",
+    "reports/lr4/final-verification/20261214T193021276148Z/run-summary.json": "60dadee63d6b8baa7717e4e8c74639fbe6ea2e5d425e72636f39a6c6eb5e25be",
+    "reports/lr4/final-verification/20261214T193021276148Z/summary-review-confirmed.json": "d1671ebf58a54fda81172d69d69e6af391b8a781a10ce5d1e808ab720247c92b"
+  }
+}

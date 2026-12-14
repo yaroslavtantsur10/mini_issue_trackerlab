@@ -1,0 +1,67 @@
+[
+  {
+    "id": "TRI-03",
+    "source": "rule_based",
+    "description": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють.",
+    "summary": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють.",
+    "ukrainian_language": "так",
+    "main_meaning_preserved": "так",
+    "all_claims_supported": "так",
+    "disputed_fragment": null,
+    "actual_shortening": false,
+    "check_method": "AI-assisted review reported by student; equality with source checked",
+    "independent_review": false
+  },
+  {
+    "id": "TRI-07",
+    "source": "rule_based",
+    "description": "Після успішного збереження записи зникають з бази. Підтверджено втрату даних.",
+    "summary": "Після успішного збереження записи зникають з бази. Підтверджено втрату даних.",
+    "ukrainian_language": "так",
+    "main_meaning_preserved": "так",
+    "all_claims_supported": "так",
+    "disputed_fragment": null,
+    "actual_shortening": false,
+    "check_method": "AI-assisted review reported by student; equality with source checked",
+    "independent_review": false
+  },
+  {
+    "id": "TRI-13",
+    "source": "rule_based",
+    "description": "Після входу користувач бачить чужі приватні заявки. Порушення розмежування доступу підтверджено.",
+    "summary": "Після входу користувач бачить чужі приватні заявки. Порушення розмежування доступу підтверджено.",
+    "ukrainian_language": "так",
+    "main_meaning_preserved": "так",
+    "all_claims_supported": "так",
+    "disputed_fragment": null,
+    "actual_shortening": false,
+    "check_method": "AI-assisted review reported by student; equality with source checked",
+    "independent_review": false
+  },
+  {
+    "id": "TRI-18",
+    "source": "rule_based",
+    "description": "Система іноді поводиться некоректно. Компонент, дії та наслідки не уточнено.",
+    "summary": "Система іноді поводиться некоректно. Компонент, дії та наслідки не уточнено.",
+    "ukrainian_language": "так",
+    "main_meaning_preserved": "так",
+    "all_claims_supported": "так",
+    "disputed_fragment": null,
+    "actual_shortening": false,
+    "check_method": "AI-assisted review reported by student; equality with source checked",
+    "independent_review": false
+  },
+  {
+    "id": "TRI-19",
+    "source": "rule_based",
+    "description": "Підтверджено повну недоступність продукту всім користувачам без обхідного шляху. Технічна причина невідома.",
+    "summary": "Підтверджено повну недоступність продукту всім користувачам без обхідного шляху. Технічна причина невідома.",
+    "ukrainian_language": "так",
+    "main_meaning_preserved": "так",
+    "all_claims_supported": "так",
+    "disputed_fragment": null,
+    "actual_shortening": false,
+    "check_method": "AI-assisted review reported by student; equality with source checked",
+    "independent_review": false
+  }
+]

@@ -530,3 +530,14 @@ AC-01-01–AC-07-06 охоплено фактичними тестами
 
 Для підтвердження результату потрібні код тесту,
 фактичний запуск і перевірка його результату.
+
+<!-- LR4-FINALIZATION:BEGIN -->
+## Зріз «Рекомендація FR-08» — документація ЛР4
+
+Доповнення до references за §10 методички. Історичні зрізи A–D і SKILL.md v1 не змінено. Цей опис оформлено після фіксації реалізації, не дозволяє нових змін коду.
+
+- FR-08 / US-08 / AC-08-01–09. POST /issues/{id}/triage без тіла/query. 200 (навіть резервна порада), 422 некоректний ID/input, 404 відсутня заявка без виклику провайдера.
+- Порада: category, priority, summary; needs_review=true; source/fallback_used/error_code/retrieved_card_ids/latency_ms формує сервіс; заявка й коментарі незмінні. Правила — незалежні мітки; картки до двох; mock — максимум 1 спроба; 4096 байтів UTF-8; сувора схема.
+- Дозволені файли на етапі реалізації: app/triage/, app/main.py, app/routes.py, data/category_cards.json, tests/test_triage_core.py, tests/test_triage_service.py, tests/test_triage_api.py та документація FR-08. Після freeze: тільки читання реалізації та звіти/документація; не підлаштовувати правила за TRI.
+- Завдання для AI, реально виконане в діалозі: тест tests/test_triage_api.py::test_valid_but_wrong_mock. Він задає account/high у форматі Suggestion для TRI-03, перевіряє 200/source=mock/fallback_used=false/needs_review=true, незмінність заявки та коментарів і одну спробу. Студент запустив 75 нових і 518 загальних тестів; фактичний прогін у reports/lr4. Формат не гарантує змістовної істинності.
+<!-- LR4-FINALIZATION:END -->

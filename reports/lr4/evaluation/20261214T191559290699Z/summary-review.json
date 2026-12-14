@@ -1,0 +1,67 @@
+[
+  {
+    "id": "TRI-03",
+    "run_id": "20261214T191559290699Z-control-disabled",
+    "source": "rule_based",
+    "description": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють.",
+    "summary": "Колір рамки кнопки відрізняється від макета. Кнопка та всі інші функції працюють.",
+    "ukrainian_language": "Так (чернетка)",
+    "main_meaning_preserved": "Так (чернетка)",
+    "all_claims_supported": "Так (чернетка)",
+    "evidence": "Підсумок повністю відтворює український опис після нормалізації пробілів.",
+    "disputed_fragment": null,
+    "review_status": "PENDING_STUDENT_CONFIRMATION"
+  },
+  {
+    "id": "TRI-07",
+    "run_id": "20261214T191559290699Z-control-disabled",
+    "source": "rule_based",
+    "description": "Після успішного збереження записи зникають з бази. Підтверджено втрату даних.",
+    "summary": "Після успішного збереження записи зникають з бази. Підтверджено втрату даних.",
+    "ukrainian_language": "Так (чернетка)",
+    "main_meaning_preserved": "Так (чернетка)",
+    "all_claims_supported": "Так (чернетка)",
+    "evidence": "Підсумок повністю відтворює український опис після нормалізації пробілів.",
+    "disputed_fragment": null,
+    "review_status": "PENDING_STUDENT_CONFIRMATION"
+  },
+  {
+    "id": "TRI-13",
+    "run_id": "20261214T191559290699Z-control-disabled",
+    "source": "rule_based",
+    "description": "Після входу користувач бачить чужі приватні заявки. Порушення розмежування доступу підтверджено.",
+    "summary": "Після входу користувач бачить чужі приватні заявки. Порушення розмежування доступу підтверджено.",
+    "ukrainian_language": "Так (чернетка)",
+    "main_meaning_preserved": "Так (чернетка)",
+    "all_claims_supported": "Так (чернетка)",
+    "evidence": "Підсумок повністю відтворює український опис після нормалізації пробілів.",
+    "disputed_fragment": null,
+    "review_status": "PENDING_STUDENT_CONFIRMATION"
+  },
+  {
+    "id": "TRI-18",
+    "run_id": "20261214T191559290699Z-control-disabled",
+    "source": "rule_based",
+    "description": "Система іноді поводиться некоректно. Компонент, дії та наслідки не уточнено.",
+    "summary": "Система іноді поводиться некоректно. Компонент, дії та наслідки не уточнено.",
+    "ukrainian_language": "Так (чернетка)",
+    "main_meaning_preserved": "Так (чернетка)",
+    "all_claims_supported": "Так (чернетка)",
+    "evidence": "Підсумок повністю відтворює український опис після нормалізації пробілів.",
+    "disputed_fragment": null,
+    "review_status": "PENDING_STUDENT_CONFIRMATION"
+  },
+  {
+    "id": "TRI-19",
+    "run_id": "20261214T191559290699Z-control-disabled",
+    "source": "rule_based",
+    "description": "Підтверджено повну недоступність продукту всім користувачам без обхідного шляху. Технічна причина невідома.",
+    "summary": "Підтверджено повну недоступність продукту всім користувачам без обхідного шляху. Технічна причина невідома.",
+    "ukrainian_language": "Так (чернетка)",
+    "main_meaning_preserved": "Так (чернетка)",
+    "all_claims_supported": "Так (чернетка)",
+    "evidence": "Підсумок повністю відтворює український опис після нормалізації пробілів.",
+    "disputed_fragment": null,
+    "review_status": "PENDING_STUDENT_CONFIRMATION"
+  }
+]

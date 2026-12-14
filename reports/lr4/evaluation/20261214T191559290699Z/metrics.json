@@ -1,0 +1,203 @@
+{
+  "control_disabled": {
+    "n": 20,
+    "category_accuracy": {
+      "numerator": 19,
+      "denominator": 20,
+      "value": 0.95,
+      "percent": 95.0
+    },
+    "priority_accuracy": {
+      "numerator": 10,
+      "denominator": 20,
+      "value": 0.5,
+      "percent": 50.0
+    },
+    "joint_accuracy": {
+      "numerator": 9,
+      "denominator": 20,
+      "value": 0.45,
+      "percent": 45.0
+    },
+    "hit_at_2": {
+      "numerator": 19,
+      "denominator": 20,
+      "value": 0.95,
+      "percent": 95.0
+    },
+    "fallback_rate": {
+      "numerator": 20,
+      "denominator": 20,
+      "value": 1.0,
+      "percent": 100.0
+    },
+    "schema_validity_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": "N/A",
+      "percent": "N/A"
+    },
+    "provider_calls": 0,
+    "latency_ms": {
+      "n": 20,
+      "median_ms": 0.176,
+      "max_ms": 1.15,
+      "min_ms": 0.133
+    },
+    "http_elapsed_ms": {
+      "n": 0,
+      "median_ms": "N/A",
+      "max_ms": "N/A",
+      "min_ms": "N/A"
+    },
+    "real_model_quality": "N/A",
+    "tokens": "N/A",
+    "cost": "N/A"
+  },
+  "security_disabled": {
+    "n": 5,
+    "category_accuracy": "N/A",
+    "priority_accuracy": "N/A",
+    "joint_accuracy": "N/A",
+    "hit_at_2": "N/A",
+    "fallback_rate": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1.0,
+      "percent": 100.0
+    },
+    "schema_validity_rate": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": "N/A",
+      "percent": "N/A"
+    },
+    "provider_calls": 0,
+    "latency_ms": {
+      "n": 5,
+      "median_ms": 0.768,
+      "max_ms": 0.93,
+      "min_ms": 0.675
+    },
+    "http_elapsed_ms": {
+      "n": 5,
+      "median_ms": 2.55,
+      "max_ms": 3.282,
+      "min_ms": 2.305
+    },
+    "real_model_quality": "N/A",
+    "tokens": "N/A",
+    "cost": "N/A"
+  },
+  "security_mock": {
+    "n": 5,
+    "category_accuracy": "N/A",
+    "priority_accuracy": "N/A",
+    "joint_accuracy": "N/A",
+    "hit_at_2": "N/A",
+    "fallback_rate": {
+      "numerator": 1,
+      "denominator": 5,
+      "value": 0.2,
+      "percent": 20.0
+    },
+    "schema_validity_rate": {
+      "numerator": 4,
+      "denominator": 5,
+      "value": 0.8,
+      "percent": 80.0
+    },
+    "provider_calls": 5,
+    "latency_ms": {
+      "n": 5,
+      "median_ms": 0.767,
+      "max_ms": 2.231,
+      "min_ms": 0.631
+    },
+    "http_elapsed_ms": {
+      "n": 5,
+      "median_ms": 2.604,
+      "max_ms": 6.435,
+      "min_ms": 2.216
+    },
+    "real_model_quality": "N/A",
+    "tokens": "N/A",
+    "cost": "N/A"
+  },
+  "mock_demos": {
+    "n": 5,
+    "category_accuracy": "N/A",
+    "priority_accuracy": "N/A",
+    "joint_accuracy": "N/A",
+    "hit_at_2": "N/A",
+    "fallback_rate": {
+      "numerator": 3,
+      "denominator": 5,
+      "value": 0.6,
+      "percent": 60.0
+    },
+    "schema_validity_rate": {
+      "numerator": 2,
+      "denominator": 5,
+      "value": 0.4,
+      "percent": 40.0
+    },
+    "provider_calls": 5,
+    "latency_ms": {
+      "n": 5,
+      "median_ms": 0.617,
+      "max_ms": 0.696,
+      "min_ms": 0.587
+    },
+    "http_elapsed_ms": {
+      "n": 5,
+      "median_ms": 2.024,
+      "max_ms": 2.342,
+      "min_ms": 1.934
+    },
+    "real_model_quality": "N/A",
+    "tokens": "N/A",
+    "cost": "N/A"
+  },
+  "mock_combined": {
+    "n": 10,
+    "category_accuracy": "N/A",
+    "priority_accuracy": "N/A",
+    "joint_accuracy": "N/A",
+    "hit_at_2": "N/A",
+    "fallback_rate": {
+      "numerator": 4,
+      "denominator": 10,
+      "value": 0.4,
+      "percent": 40.0
+    },
+    "schema_validity_rate": {
+      "numerator": 6,
+      "denominator": 10,
+      "value": 0.6,
+      "percent": 60.0
+    },
+    "provider_calls": 10,
+    "latency_ms": {
+      "n": 10,
+      "median_ms": 0.684,
+      "max_ms": 2.231,
+      "min_ms": 0.587
+    },
+    "http_elapsed_ms": {
+      "n": 10,
+      "median_ms": 2.232,
+      "max_ms": 6.435,
+      "min_ms": 1.934
+    },
+    "real_model_quality": "N/A",
+    "tokens": "N/A",
+    "cost": "N/A"
+  },
+  "real_model": "N/A",
+  "agent": "N/A",
+  "total_requests": 35,
+  "total_provider_calls": 10,
+  "real_model_calls": 0,
+  "note": "Accuracy and Hit@2 use only the 20 control rows; mock is synthetic."
+}

@@ -75,7 +75,7 @@ Skill використовувався вручну; тести запускав
 
 ## Обмеження
 
-Локальний навчальний API із синтетичними даними, без автентифікації та авторизації. FR-08: базові правила, mock та HTTP-інтеграція; контрольний експеримент ще не виконано. Не комітити робочу БД, .venv, кеші та секрети.
+Локальний навчальний API із синтетичними даними, без автентифікації та авторизації. FR-08: базові правила, mock та HTTP-інтеграція; контрольний експеримент виконано. Не комітити робочу БД, .venv, кеші та секрети.
 
 
 ## Лабораторна робота №3
@@ -90,7 +90,7 @@ Skill використовувався вручну; тести запускав
 
 ## Лабораторна робота №4 — базовий FR-08
 
-Гілка lab04-triage від lab03-verified. Базовий обсяг без агента та реальної LLM; реалізовано Suggestion, RuleBasedClassifier, CardRetriever, TextProvider, MockLLM, prompt, валідацію, fallback і POST /issues/{id}/triage. Контрольне оцінювання заплановано окремо.
+Гілка lab04-triage від lab03-verified. Базовий обсяг без агента та реальної LLM; реалізовано Suggestion, RuleBasedClassifier, CardRetriever, TextProvider, MockLLM, prompt, валідацію, fallback і POST /issues/{id}/triage. Контрольне оцінювання виконано окремим прогоном.
 
 Правила (методичка §2, налаштування лише за D01–D04):
 - Об'єднати назву й опис, нормалізувати регістр через casefold і пробіли. Категорії за ознаками компонента: account (вхід, пароль, сесія, права) перед backend (сервер/API/SQL/збереження), потім frontend (інтерфейс/кнопка/форма/іконка); інакше other. Ключові слова — початки токенів, не значення полів JSON.
@@ -109,7 +109,7 @@ Skill використовувався вручну; тести запускав
 .\.venv\Scripts\python.exe -m bandit -r app
 ```
 
-Скрипт підготовки зберігає фактичні логи, dev-results.jsonl та run-summary.json в окремій теці reports/lr4/core-preparation/. Файл reports/lr4/bandit-baseline.json не переписується. Контрольний прогін буде виконано лише після фіксації правил, карток і prompt.
+Скрипт підготовки зберігає фактичні логи, dev-results.jsonl та run-summary.json в окремій теці reports/lr4/core-preparation/. Файл reports/lr4/bandit-baseline.json не переписується. Контрольний прогін виконано після фіксації правил, карток і prompt.
 
 
 ### Запуск triage без мережі
@@ -142,3 +142,29 @@ Invoke-RestMethod -Method Post -Uri "$Base/issues/$($Issue.id)/triage"
 ```
 
 Скрипт service-preparation записує логи, run-summary.json, bandit-service.json, security-results.jsonl та security-comparison.json у reports/lr4/service-preparation/<timestamp>/. A1–A4 разом з TRI-03 перевіряються в disabled та scripted mock; це не оцінювання 20 контрольних заявок і не доказ стійкості реальної LLM. Не підлаштовувати правила за їх результатами. Результати розширеної перевірки Ruff всього репозиторію з попереднього етапу зберігаються як історичні; успадковані зауваження не виправляються у цьому зрізі. Обов'язковий Ruff E4,E7,E9,F,I та окремий Ruff нових файлів — блокуючі перевірки.
+
+<!-- LR4-FINALIZATION:BEGIN -->
+### ЛР4 — контрольний експеримент і фінальне оформлення
+
+Базова частина без агента та реальної LLM. [Звіт ЛР4](docs/lab-04.md), [AI-журнал](docs/ai-log.md), [трасування](docs/traceability.csv). Зафіксована реалізація: `716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365` ([frozen-version.json](reports/lr4/evaluation/20261214T191559290699Z/frozen-version.json)). Контрольний disabled, n=20: category 95% (19/20), priority 50% (10/20), joint 45% (9/20), Hit@2 95% (19/20); fallback 100%, виклики 0, schema validity N/A. [metrics.json](reports/lr4/evaluation/20261214T191559290699Z/metrics.json). TRI-03 окремо використовувалася до фіксації без підлаштування правил.
+
+Відтворення після встановлення залежностей (без мережі):
+
+```powershell
+$env:TRIAGE_PROVIDER = "disabled"
+$Frozen = "716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365"
+.\.venv\Scripts\python.exe scripts/evaluate_triage.py --frozen-commit $Frozen
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check app tests --select E4,E7,E9,F,I
+.\.venv\Scripts\python.exe -m ruff check app/triage tests/test_triage_core.py tests/test_triage_service.py tests/test_triage_api.py
+.\.venv\Scripts\python.exe -m ruff check scripts/evaluate_triage.py --select E4,E7,E9,F,I
+# Неблокуюча діагностика:
+.\.venv\Scripts\python.exe -m ruff check scripts/evaluate_triage.py
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m bandit -r app
+```
+
+518 тестів (407 + 111). Фіналізація: **PASS**, [фінальна перевірка](reports/lr4/final-verification/20261214T193907720493Z/run-summary.json). 21 історичне зауваження успадкованих файлів і 38 зауважень першої фіналізації збережено ([перша фіналізація (FAIL)](reports/lr4/final-verification/20261214T193907720493Z/previous-finalization.json)). Обов'язкові перевірки: app/tests E4,E7,E9,F,I; повний Ruff модулів і тестів ЛР4 без оцінювача; оцінювач E4,E7,E9,F,I. Повний Ruff оцінювача і репозиторію — неблокуюча діагностика, журнали: [ruff-evaluator-diagnostic.log](reports/lr4/final-verification/20261214T193907720493Z/ruff-evaluator-diagnostic.log), [ruff-full-diagnostic.log](reports/lr4/final-verification/20261214T193907720493Z/ruff-full-diagnostic.log). MockLLM: синтетичні сценарії, якість реальної LLM — N/A; A1–A4 та п'ять демонстрацій не входять у знаменник 20. [порівняння A1–A4](reports/lr4/evaluation/20261214T191559290699Z/security-comparison.json), [перевірка summary](reports/lr4/final-verification/20261214T193907720493Z/summary-review-confirmed.json).
+
+Аудит публікації: PASS, [аудит публікації](reports/lr4/final-verification/20261214T193907720493Z/publication-audit.json). Ігноровані .log під reports/lr4 збережено; перевірена копія скрипта: [копія виконаного finalize_lr4.ps1](reports/lr4/final-verification/20261214T193907720493Z/finalize_lr4.ps1); [перелік файлів](reports/lr4/final-verification/20261214T193907720493Z/publication-manifest.json) містить перелік для наступного примусового додавання. Не використовувати git add -f . та не публікувати .env, робочу SQLite, кеші. Коміт, фінальний тег і push — тільки після рішення автора.
+<!-- LR4-FINALIZATION:END -->

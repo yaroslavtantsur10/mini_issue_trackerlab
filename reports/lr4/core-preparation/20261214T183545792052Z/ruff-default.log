@@ -1,0 +1,384 @@
+BLE001 Do not catch blind exception: `Exception`
+   --> app\routes.py:336:20
+    |
+334 |                 )
+335 |
+336 |             except Exception:
+    |                    ^^^^^^^^^
+337 |                 return error_response(
+338 |                     500,
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> app\services.py:33:22
+   |
+31 | def utc_timestamp() -> str:
+32 |     return (
+33 |         datetime.now(timezone.utc)
+   |                      ^^^^^^^^^^^^
+34 |         .isoformat(timespec="microseconds")
+35 |         .replace("+00:00", "Z")
+   |
+help: Convert to `datetime.UTC` alias
+   |
+   - from datetime import datetime, timezone
+1  + from datetime import datetime, timezone, UTC
+2  | from pathlib import Path
+--------------------------------------------------------------------------------
+32 |     return (
+   -         datetime.now(timezone.utc)
+33 +         datetime.now(UTC)
+34 |         .isoformat(timespec="microseconds")
+   |
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+   --> reports\lr3\lr3_finalize_helper.py:120:9
+    |
+118 |               totals["num_branches"])==(374,385,78,88),"Coverage mismatch")
+119 |     controls={}
+120 |     for name in M:
+    |         ^^^^^^^^^
+121 |         for prefix,sha in (("control-r0-",R0),("control-",M[name])):
+    |                                                           -------
+122 |             data=read_json(rep/f"{prefix}{name}.json")
+123 |             need(data["commit"]==sha and data["result"]=="PASS","Control mismatch")
+    |
+help: Use `for name, value in M.items()` instead
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+   --> reports\lr3\lr3_finalize_helper.py:132:9
+    |
+130 |     need([(v["priority"],v["assignee_id"]) for v in a+mb]
+131 |          ==[("medium",1),("medium",1),("medium",1),("high",1)],"M2 GET mismatch")
+132 |     for card in F:
+    |         ^^^^^^^^^
+133 |         for phase,count in (("before",1),("after",1),("target-repeat",1),("full-t1",407)):
+134 |             data=read_json(f/f"pytest-{card.lower()}-{phase}-summary.json")
+135 |             need(data["verified"] and data["tests_tree"]==TREE and data["tests_commit"]==T1
+136 |                  and data["collected"]==count and data["code_commit"]==(M[card] if phase=="before" else F[card]),
+    |                                                                                                         -------
+137 |                  f"Fix evidence mismatch {card}/{phase}")
+138 |             need(data["exit_code"]==(1 if phase=="before" else 0),"Target/full exit mismatch")
+139 |         r=read_json(f/f"ruff-{card.lower()}-fixed-summary.json")
+140 |         need(r["exit_code"]==0 and r["code_commit"]==F[card],"Ruff evidence mismatch")
+    |                                                      -------
+141 |         control=read_json(f/f"control-{card.lower()}-fixed.json")
+142 |         need(control["result"]=="PASS" and control["commit"]==F[card],"Fixed control mismatch")
+    |                                                               -------
+143 |         for name in (f"fix-{card.lower()}.patch",):
+144 |             need((f/name).stat().st_size>0,"Missing fix diff")
+    |
+help: Use `for card, value in F.items()` instead
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> reports\lr3\lr3_finalize_helper.py:183:5
+    |
+181 |   def http_security(root,out):
+182 |       sys.path.insert(0,str(root))
+183 | /     from fastapi.testclient import TestClient
+184 | |     from app.main import create_app
+185 | |     from app import database
+    | |____________________________^
+186 |       result={"commit":T1,"test_database":"unique TemporaryDirectory/control.db","checks":[]}
+187 |       def record(name,ok,**detail):
+    |
+help: Organize imports
+    |
+183 |     from fastapi.testclient import TestClient
+    -     from app.main import create_app
+184 +
+185 |     from app import database
+186 +     from app.main import create_app
+187 |     result={"commit":T1,"test_database":"unique TemporaryDirectory/control.db","checks":[]}
+    |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> reports\lr3\lr3_finalize_helper.py:189:5
+    |
+187 |       def record(name,ok,**detail):
+188 |           result["checks"].append({"check":name,"passed":bool(ok),**detail})
+189 | /     with tempfile.TemporaryDirectory(prefix="lr3-security-") as t:
+190 | |         with TestClient(create_app(Path(t)/"control.db")) as c:
+    | |_______________________________________________________________^
+191 |               post=c.post("/issues",json={"title":"O'Brien","priority":"medium"})
+192 |               need(post.status_code==201,"Security setup failed")
+    |
+help: Combine `with` statements
+
+C401 Unnecessary generator (rewrite as a set comprehension)
+   --> reports\lr3\lr3_finalize_helper.py:257:18
+    |
+255 |     tracked=git(root,"ls-files","-z",binary=True).decode("utf-8").split("\0")
+256 |     history=git(root,"log","--all","--format=","--name-only","-z",binary=True).decode("utf-8").split("\0")
+257 |     paths=sorted(set(t.strip("\n") for t in tracked+history if t.strip("\n")))
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+258 |     path_flags=[p for p in paths if db_path(p)]
+259 |     def scan(raw,location):
+    |
+help: Rewrite as a set comprehension
+    |
+256 |     history=git(root,"log","--all","--format=","--name-only","-z",binary=True).decode("utf-8").split("\0")
+    -     paths=sorted(set(t.strip("\n") for t in tracked+history if t.strip("\n")))
+257 +     paths=sorted({t.strip("\n") for t in tracked+history if t.strip("\n")})
+258 |     path_flags=[p for p in paths if db_path(p)]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+C401 Unnecessary generator (rewrite as a set comprehension)
+   --> reports\lr3\lr3_finalize_helper.py:278:16
+    |
+276 |         scan(git(root,"cat-file","blob",oid,binary=True),f"history:{oid}:{name}")
+277 |     # Include tracked working bytes and candidate report files, not ignored local DBs.
+278 |     candidates=set(p for p in tracked if p)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+279 |     for name in git(root,"ls-files","--others","--exclude-standard","-z","--","reports/lr3",binary=True).decode("utf-8").split("\0"):
+280 |         if name:candidates.add(name)
+    |
+help: Rewrite as a set comprehension
+    |
+277 |     # Include tracked working bytes and candidate report files, not ignored local DBs.
+    -     candidates=set(p for p in tracked if p)
+278 +     candidates={p for p in tracked if p}
+279 |     for name in git(root,"ls-files","--others","--exclude-standard","-z","--","reports/lr3",binary=True).decode("utf-8").split("\0"):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 Unpacked variable `controls` is never used
+   --> reports\lr3\lr3_finalize_helper.py:528:14
+    |
+526 |     rep=root/"reports"/"lr3"
+527 |     version=preflight(root,rep)
+528 |     ids,rows,controls,bandits=evidence(root,rep)
+    |              ^^^^^^^^
+529 |     out=rep/"final-verification";out.mkdir()
+530 |     before=snapshot_db(root)
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+527 |     version=preflight(root,rep)
+    -     ids,rows,controls,bandits=evidence(root,rep)
+528 +     ids,rows,_controls,bandits=evidence(root,rep)
+529 |     out=rep/"final-verification";out.mkdir()
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 Unpacked variable `bandits` is never used
+   --> reports\lr3\lr3_finalize_helper.py:528:23
+    |
+526 |     rep=root/"reports"/"lr3"
+527 |     version=preflight(root,rep)
+528 |     ids,rows,controls,bandits=evidence(root,rep)
+    |                       ^^^^^^^
+529 |     out=rep/"final-verification";out.mkdir()
+530 |     before=snapshot_db(root)
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+527 |     version=preflight(root,rep)
+    -     ids,rows,controls,bandits=evidence(root,rep)
+528 +     ids,rows,controls,_bandits=evidence(root,rep)
+529 |     out=rep/"final-verification";out.mkdir()
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> reports\lr3\lr3_fix_helper.py:214:5
+    |
+212 |       # No modification of T1: a separate control scenario in an isolated SQLite DB.
+213 |       sys.path.insert(0, str(work))
+214 | /     from fastapi.testclient import TestClient
+215 | |     from app.main import create_app
+216 | |     import app
+    | |______________^
+217 |       require(Path(app.__file__).resolve().parent == (work / "app").resolve(),
+218 |               "Wrong application imported in control")
+    |
+help: Organize imports
+    |
+214 |     from fastapi.testclient import TestClient
+    -     from app.main import create_app
+215 +
+216 |     import app
+217 +     from app.main import create_app
+218 |     require(Path(app.__file__).resolve().parent == (work / "app").resolve(),
+    |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> reports\lr3\lr3_fix_helper.py:221:9
+    |
+219 |       report = {"mutation": name, "version": f"{name}-fixed", "commit": commit, "events": []}
+220 |       try:
+221 | /         with tempfile.TemporaryDirectory(prefix=f"lr3-{name.lower()}-fixed-control-") as tmp:
+222 | |             with TestClient(create_app(Path(tmp) / "control.db")) as client:
+    | |____________________________________________________________________________^
+223 |                   def send(method, path, body=None):
+224 |                       response = client.request(method, path, **({"json": body} if body is not None else {}))
+    |
+help: Combine `with` statements
+
+BLE001 Do not catch blind exception: `Exception`
+   --> reports\lr3\lr3_fix_helper.py:246:12
+    |
+244 |                                 "Title roundtrip failed")
+245 |         report["result"] = "PASS"
+246 |     except Exception as exc:
+    |            ^^^^^^^^^
+247 |         report["result"] = "FAIL"
+248 |         report["error"] = f"{type(exc).__name__}: {exc}"
+    |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> reports\lr3\lr3_fix_helper.py:308:17
+    |
+306 |         work = worktrees[name].parent / f"{name}-fixed"
+307 |         require(not work.exists(), f"Existing worktree: {work}")
+308 |         probe = subprocess.run(["git", "-C", str(root), "show-ref", "--verify", "--quiet",
+    |                 ^^^^^^^^^^^^^^
+309 |                                 f"refs/heads/{branch}"]).returncode
+310 |         require(probe == 1, f"Branch already exists or Git error: {branch}")
+    |
+help: Add explicit `check=False`
+    |
+308 |         probe = subprocess.run(["git", "-C", str(root), "show-ref", "--verify", "--quiet",
+    -                                 f"refs/heads/{branch}"]).returncode
+309 +                                 f"refs/heads/{branch}"], check=False).returncode
+310 |         require(probe == 1, f"Branch already exists or Git error: {branch}")
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> reports\lr3\lr3_mutation_helper.py:1:1
+  |
+1 | / import json
+2 | | import sys
+3 | | from pathlib import Path
+4 | | from tempfile import TemporaryDirectory
+  | |_______________________________________^
+5 |
+6 |   def replace_once(text, old, new):
+  |
+help: Organize imports
+  |
+5 |
+6 +
+7 | def replace_once(text, old, new):
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> reports\lr3\lr3_mutation_helper.py:95:5
+   |
+93 |   def control(root, name, mode, sha, output):
+94 |       sys.path.insert(0, str(root))
+95 | /     from fastapi.testclient import TestClient
+96 | |     from app.main import create_app
+   | |___________________________________^
+97 |
+98 |       report = {"card": name, "version": mode, "commit": sha, "events": []}
+   |
+help: Organize imports
+   |
+95 |     from fastapi.testclient import TestClient
+96 +
+97 |     from app.main import create_app
+   |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> reports\lr3\lr3_mutation_helper.py:105:9
+    |
+104 |       try:
+105 | /         with TemporaryDirectory(prefix=f"lr3-{name.lower()}-") as tmp:
+106 | |             with TestClient(create_app(Path(tmp) / "control.db")) as client:
+    | |____________________________________________________________________________^
+107 |                   def send(method, path, body=None):
+108 |                       options = {} if body is None else {"json": body}
+    |
+help: Combine `with` statements
+
+BLE001 Do not catch blind exception: `Exception`
+   --> reports\lr3\lr3_mutation_helper.py:180:12
+    |
+178 |                                 "Unexpected row after failed POST")
+179 |         report["result"] = "PASS"
+180 |     except Exception as exc:
+    |            ^^^^^^^^^
+181 |         report["result"] = "FAIL"
+182 |         report["error"] = f"{type(exc).__name__}: {exc}"
+    |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\test_system.py:66:5
+   |
+64 |       initialize_database(db_path)
+65 |
+66 | /     with pytest.raises(sqlite3.IntegrityError):
+67 | |         with get_connection(db_path) as connection:
+   | |___________________________________________________^
+68 |               connection.execute(
+69 |                   """
+   |
+help: Combine `with` statements
+
+SIM117 [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\test_system.py:95:5
+   |
+94 |   def test_restart_preserves_existing_data(db_path):
+95 | /     with TestClient(create_app(db_path)):
+96 | |         with get_connection(db_path) as connection:
+   | |___________________________________________________^
+97 |               connection.execute(
+98 |                   """
+   |
+help: Combine `with` statements
+    |
+94  | def test_restart_preserves_existing_data(db_path):
+    -     with TestClient(create_app(db_path)):
+    -         with get_connection(db_path) as connection:
+    -             connection.execute(
+    -                 """
+95  +     with TestClient(create_app(db_path)), get_connection(db_path) as connection:
+96  +         connection.execute(
+97  +             """
+98  |                 INSERT INTO issues (title, created_at)
+99  |                 VALUES (?, ?)
+100 |                 """,
+    -                 (
+    -                     "Persistent issue",
+    -                     "2026-01-01T10:00:00.000000Z",
+    -                 ),
+    -             )
+101 +             (
+102 +                 "Persistent issue",
+103 +                 "2026-01-01T10:00:00.000000Z",
+104 +             ),
+105 +         )
+106 |
+    |
+
+SIM117 [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\test_system.py:108:5
+    |
+106 |               )
+107 |
+108 | /     with TestClient(create_app(db_path)):
+109 | |         with get_connection(db_path) as connection:
+    | |___________________________________________________^
+110 |               issue = connection.execute(
+111 |                   "SELECT title FROM issues"
+    |
+help: Combine `with` statements
+    |
+107 |
+    -     with TestClient(create_app(db_path)):
+    -         with get_connection(db_path) as connection:
+    -             issue = connection.execute(
+    -                 "SELECT title FROM issues"
+    -             ).fetchone()
+108 +     with TestClient(create_app(db_path)), get_connection(db_path) as connection:
+109 +         issue = connection.execute(
+110 +             "SELECT title FROM issues"
+111 +         ).fetchone()
+112 |
+    |
+
+Found 21 errors.
+[*] 7 fixable with `--fix` (4 unsafe fixes available with `--fix --unsafe-fixes`).

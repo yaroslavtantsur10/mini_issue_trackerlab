@@ -1,0 +1,141 @@
+{
+  "status": "PASS",
+  "phase": "LR4 finalization",
+  "initial_commit": "5109b72f894eddf04e4d1a579e79c2eb560814bf",
+  "frozen_commit": "716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365",
+  "head": "716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365",
+  "evaluation": "reports/lr4/evaluation/20261214T191559290699Z",
+  "report_directory": "reports/lr4/final-verification/20261214T193907720493Z",
+  "staging_performed": false,
+  "commit_created": false,
+  "tag_created": false,
+  "pushed": false,
+  "finalizer_script": {
+    "archive": "reports/lr4/final-verification/20261214T193907720493Z/finalize_lr4.ps1",
+    "sha256": "5bce21691930486ceda6937d1d156df6f136bea74d7160d4caaf7c39f5b9bac0",
+    "original_in_repository": null,
+    "original_outside_repository": true
+  },
+  "previous_finalization": "reports/lr4/final-verification/20261214T193907720493Z/previous-finalization.json",
+  "previous_finalization_found": true,
+  "previous_finalization_unchanged": true,
+  "checks": {
+    "pytest-final": {
+      "exit_code": 0,
+      "duration_seconds": 36.306554,
+      "log": "pytest-final.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q"
+      ],
+      "blocking": true
+    },
+    "ruff-inherited": {
+      "exit_code": 0,
+      "duration_seconds": 0.092906,
+      "log": "ruff-inherited.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "--select",
+        "E4,E7,E9,F,I"
+      ],
+      "blocking": true
+    },
+    "ruff-lr4": {
+      "exit_code": 0,
+      "duration_seconds": 0.093164,
+      "log": "ruff-lr4.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app/triage",
+        "tests/test_triage_api.py",
+        "tests/test_triage_core.py",
+        "tests/test_triage_service.py"
+      ],
+      "blocking": true
+    },
+    "ruff-evaluator-imports": {
+      "exit_code": 0,
+      "duration_seconds": 0.093146,
+      "log": "ruff-evaluator-imports.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "scripts/evaluate_triage.py",
+        "--select",
+        "E4,E7,E9,F,I"
+      ],
+      "blocking": true
+    },
+    "ruff-evaluator-diagnostic": {
+      "exit_code": 1,
+      "duration_seconds": 0.102679,
+      "log": "ruff-evaluator-diagnostic.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "scripts/evaluate_triage.py"
+      ],
+      "blocking": false
+    },
+    "ruff-full-diagnostic": {
+      "exit_code": 1,
+      "duration_seconds": 0.112089,
+      "log": "ruff-full-diagnostic.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "blocking": false
+    },
+    "bandit-final": {
+      "exit_code": 0,
+      "duration_seconds": 0.23699,
+      "log": "bandit-final.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "bandit",
+        "-r",
+        "app",
+        "-f",
+        "json",
+        "-o",
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\reports\\lr4\\final-verification\\20261214T193907720493Z\\bandit-final.json"
+      ],
+      "blocking": true
+    }
+  },
+  "pytest": {
+    "passed": 518,
+    "seconds": 35.68
+  },
+  "bandit_findings": 0,
+  "full_ruff_findings": 38,
+  "evaluator_ruff_findings": 17,
+  "mandatory_passed": true,
+  "frozen_files_and_index_unchanged": true,
+  "publication_audit": "PASS",
+  "publication_findings": 0,
+  "ignored_lr4_logs": 38,
+  "binary_files_requiring_review": 5,
+  "finalizer_script_unchanged": true,
+  "publication_manifest": "reports/lr4/final-verification/20261214T193907720493Z/publication-manifest.json"
+}

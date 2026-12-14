@@ -1,0 +1,115 @@
+{
+  "branch": "lab04-triage",
+  "head_commit": "716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365",
+  "frozen_commit": "716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365",
+  "lab03_commit": "5109b72f894eddf04e4d1a579e79c2eb560814bf",
+  "verified_against_git": true,
+  "comparison": "UTF-8 text including all contents; BOM and line endings normalized",
+  "files": {
+    "app/__init__.py": {
+      "git_blob_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "working_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "app/main.py": {
+      "git_blob_sha256": "5e649ea02a9cf3d8ffc5d3185277ae6e0a62fa83d22c03a50de80595f96be1f3",
+      "working_sha256": "a5b73ab88e0900717135df8e874259ba3d423e874271725052299b7139ecb6de",
+      "normalized_sha256": "09e69b125ed315d639385899563bde6d3b585815acca0efa11895883caf3fec6"
+    },
+    "app/routes.py": {
+      "git_blob_sha256": "8bd916dfe6330119b3d02d4e2aba01458ef39027b8f2d0546d0ed32e7390feec",
+      "working_sha256": "8bd916dfe6330119b3d02d4e2aba01458ef39027b8f2d0546d0ed32e7390feec",
+      "normalized_sha256": "8bd916dfe6330119b3d02d4e2aba01458ef39027b8f2d0546d0ed32e7390feec"
+    },
+    "app/database.py": {
+      "git_blob_sha256": "692a7907ab4dafa0b766df6b2446b31a618bdb9aa10bdcb916bbd44c6aeed2f7",
+      "working_sha256": "692a7907ab4dafa0b766df6b2446b31a618bdb9aa10bdcb916bbd44c6aeed2f7",
+      "normalized_sha256": "692a7907ab4dafa0b766df6b2446b31a618bdb9aa10bdcb916bbd44c6aeed2f7"
+    },
+    "app/services.py": {
+      "git_blob_sha256": "c0eb357578a1c4472d51946b6bf7298377ab41b9fcf95efea93921d813c0f401",
+      "working_sha256": "c0eb357578a1c4472d51946b6bf7298377ab41b9fcf95efea93921d813c0f401",
+      "normalized_sha256": "c0eb357578a1c4472d51946b6bf7298377ab41b9fcf95efea93921d813c0f401"
+    },
+    "app/schemas.py": {
+      "git_blob_sha256": "2786175126f75563aa1c7365b077bc188004d6dacd089bc6d5bdf42926ce2266",
+      "working_sha256": "2786175126f75563aa1c7365b077bc188004d6dacd089bc6d5bdf42926ce2266",
+      "normalized_sha256": "2786175126f75563aa1c7365b077bc188004d6dacd089bc6d5bdf42926ce2266"
+    },
+    "app/triage/__init__.py": {
+      "git_blob_sha256": "d4ca71c4d7628275e6e5769df44125de6103dcd6b6a26b4f8edb6e32b3880373",
+      "working_sha256": "d4ca71c4d7628275e6e5769df44125de6103dcd6b6a26b4f8edb6e32b3880373",
+      "normalized_sha256": "d4ca71c4d7628275e6e5769df44125de6103dcd6b6a26b4f8edb6e32b3880373"
+    },
+    "app/triage/schemas.py": {
+      "git_blob_sha256": "630a9b71fdbc2219f3a04a8001d0ce0113e0acade9a4e8afc5af3ccca4366f48",
+      "working_sha256": "630a9b71fdbc2219f3a04a8001d0ce0113e0acade9a4e8afc5af3ccca4366f48",
+      "normalized_sha256": "630a9b71fdbc2219f3a04a8001d0ce0113e0acade9a4e8afc5af3ccca4366f48"
+    },
+    "app/triage/classifier.py": {
+      "git_blob_sha256": "c220afab5c62ae1e36b949f1cede9c71e806d41318c62e2bfd0f72d1dccc26ba",
+      "working_sha256": "c220afab5c62ae1e36b949f1cede9c71e806d41318c62e2bfd0f72d1dccc26ba",
+      "normalized_sha256": "c220afab5c62ae1e36b949f1cede9c71e806d41318c62e2bfd0f72d1dccc26ba"
+    },
+    "app/triage/retrieval.py": {
+      "git_blob_sha256": "23d0d94931fc82f06f15bf7e104952d5adce466b09dd09a350941ec700049135",
+      "working_sha256": "23d0d94931fc82f06f15bf7e104952d5adce466b09dd09a350941ec700049135",
+      "normalized_sha256": "23d0d94931fc82f06f15bf7e104952d5adce466b09dd09a350941ec700049135"
+    },
+    "app/triage/provider.py": {
+      "git_blob_sha256": "e6bfc9a3ee6dfd17e6b33975b69a62c072da23d7186545d5bc4baa6ddbf82266",
+      "working_sha256": "e6bfc9a3ee6dfd17e6b33975b69a62c072da23d7186545d5bc4baa6ddbf82266",
+      "normalized_sha256": "e6bfc9a3ee6dfd17e6b33975b69a62c072da23d7186545d5bc4baa6ddbf82266"
+    },
+    "app/triage/prompt.py": {
+      "git_blob_sha256": "89f966dc01580e35b89d5b4bf8b3badcedbeee729f73c3aae1103d287ff42022",
+      "working_sha256": "89f966dc01580e35b89d5b4bf8b3badcedbeee729f73c3aae1103d287ff42022",
+      "normalized_sha256": "89f966dc01580e35b89d5b4bf8b3badcedbeee729f73c3aae1103d287ff42022"
+    },
+    "app/triage/validation.py": {
+      "git_blob_sha256": "6556f305dc98657032fd70a4c440839db8d0e1f8f13e9c4f389a4f01f08d14e4",
+      "working_sha256": "6556f305dc98657032fd70a4c440839db8d0e1f8f13e9c4f389a4f01f08d14e4",
+      "normalized_sha256": "6556f305dc98657032fd70a4c440839db8d0e1f8f13e9c4f389a4f01f08d14e4"
+    },
+    "app/triage/service.py": {
+      "git_blob_sha256": "dbc674f9784636846ac613dddc1939ee1e109a3e775a1a2307f1a07ba3be0bfc",
+      "working_sha256": "dbc674f9784636846ac613dddc1939ee1e109a3e775a1a2307f1a07ba3be0bfc",
+      "normalized_sha256": "dbc674f9784636846ac613dddc1939ee1e109a3e775a1a2307f1a07ba3be0bfc"
+    },
+    "data/category_cards.json": {
+      "git_blob_sha256": "b0e97837f38e9ede6b8abb937aca5b401623b4685be30b1072f3cf52390b7e2a",
+      "working_sha256": "b0e97837f38e9ede6b8abb937aca5b401623b4685be30b1072f3cf52390b7e2a",
+      "normalized_sha256": "b0e97837f38e9ede6b8abb937aca5b401623b4685be30b1072f3cf52390b7e2a"
+    },
+    "requirements-lock.txt": {
+      "git_blob_sha256": "dcbc85923e5d94e774c433098e264484adb69930853181375ba3029cd87717ec",
+      "working_sha256": "7d401a70a3ce8b6ea5016840bdabb9b60400ef3e89026c4a991a6ffe1222a46b",
+      "normalized_sha256": "dcbc85923e5d94e774c433098e264484adb69930853181375ba3029cd87717ec"
+    },
+    "data/triage-dev.jsonl": {
+      "git_blob_sha256": "00a2091354113bbcf948c9ae610738e7c3df3be7eedfd14be0568b044608ded6",
+      "working_sha256": "00a2091354113bbcf948c9ae610738e7c3df3be7eedfd14be0568b044608ded6",
+      "normalized_sha256": "00a2091354113bbcf948c9ae610738e7c3df3be7eedfd14be0568b044608ded6",
+      "tracked_at_frozen_commit": true
+    },
+    "data/triage-test.jsonl": {
+      "git_blob_sha256": "2afe793ee9ee0b5863e5d953ecd2e1434b8c1b6a9e092067811407404b196f9b",
+      "working_sha256": "2afe793ee9ee0b5863e5d953ecd2e1434b8c1b6a9e092067811407404b196f9b",
+      "normalized_sha256": "2afe793ee9ee0b5863e5d953ecd2e1434b8c1b6a9e092067811407404b196f9b",
+      "tracked_at_frozen_commit": true
+    }
+  },
+  "experiment_id": "20261214T191559290699Z",
+  "prompt_version": "lr4-basic-v1",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "pydantic": "2.14.4",
+  "fastapi": "0.165.2",
+  "control_data_canonical_sha256": "d507a410554264f8ae283051ee761102ec508eb72aaad4f804ba7b5dd7a39adb",
+  "evaluator_sha256": "a6d52087494ed0301764c1a9e4bd60a47d40ead4b20cd7ada2d2becba4f5d8bd",
+  "tri03_pre_freeze_exposure": true,
+  "tri03_note": "Separate API/A1–A4 test before freeze; rules not changed, per student.",
+  "real_model": false,
+  "agent": false,
+  "control_sample_size": 20
+}

@@ -1,0 +1,113 @@
+{
+  "status": "FAIL",
+  "phase": "LR4 finalization",
+  "initial_commit": "5109b72f894eddf04e4d1a579e79c2eb560814bf",
+  "frozen_commit": "716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365",
+  "head": "716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365",
+  "evaluation": "reports/lr4/evaluation/20261214T191559290699Z",
+  "report_directory": "reports/lr4/final-verification/20261214T193021276148Z",
+  "staging_performed": false,
+  "commit_created": false,
+  "tag_created": false,
+  "pushed": false,
+  "checks": {
+    "pytest-final": {
+      "exit_code": 0,
+      "duration_seconds": 37.952041,
+      "log": "pytest-final.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-q"
+      ]
+    },
+    "ruff-inherited": {
+      "exit_code": 0,
+      "duration_seconds": 0.093504,
+      "log": "ruff-inherited.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app",
+        "tests",
+        "--select",
+        "E4,E7,E9,F,I"
+      ]
+    },
+    "ruff-lr4": {
+      "exit_code": 1,
+      "duration_seconds": 0.10115,
+      "log": "ruff-lr4.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "app/triage",
+        "tests/test_triage_api.py",
+        "tests/test_triage_core.py",
+        "tests/test_triage_service.py",
+        "scripts/evaluate_triage.py"
+      ]
+    },
+    "ruff-evaluator-imports": {
+      "exit_code": 0,
+      "duration_seconds": 0.097067,
+      "log": "ruff-evaluator-imports.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "scripts/evaluate_triage.py",
+        "--select",
+        "E4,E7,E9,F,I"
+      ]
+    },
+    "ruff-full-diagnostic": {
+      "exit_code": 1,
+      "duration_seconds": 0.113352,
+      "log": "ruff-full-diagnostic.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "blocking": false
+    },
+    "bandit-final": {
+      "exit_code": 0,
+      "duration_seconds": 0.24058,
+      "log": "bandit-final.log",
+      "command": [
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+        "-m",
+        "bandit",
+        "-r",
+        "app",
+        "-f",
+        "json",
+        "-o",
+        "C:\\Users\\yarik\\mini_issue_trackerlab\\reports\\lr4\\final-verification\\20261214T193021276148Z\\bandit-final.json"
+      ]
+    }
+  },
+  "pytest": {
+    "passed": 518,
+    "seconds": 37.31
+  },
+  "bandit_findings": 0,
+  "full_ruff_findings": 38,
+  "mandatory_passed": false,
+  "frozen_files_and_index_unchanged": true,
+  "publication_audit": "PASS",
+  "publication_findings": 0,
+  "ignored_lr4_logs": 19,
+  "binary_files_requiring_review": 5,
+  "publication_manifest": "reports/lr4/final-verification/20261214T193021276148Z/publication-manifest.json"
+}

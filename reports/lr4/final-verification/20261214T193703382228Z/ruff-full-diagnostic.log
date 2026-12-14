@@ -1,0 +1,769 @@
+BLE001 Do not catch blind exception: `Exception`
+   --> app\routes.py:352:20
+    |
+350 |                 )
+351 |
+352 |             except Exception:
+    |                    ^^^^^^^^^
+353 |                 return error_response(
+354 |                     500,
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> app\services.py:33:22
+   |
+31 | def utc_timestamp() -> str:
+32 |     return (
+33 |         datetime.now(timezone.utc)
+   |                      ^^^^^^^^^^^^
+34 |         .isoformat(timespec="microseconds")
+35 |         .replace("+00:00", "Z")
+   |
+help: Convert to `datetime.UTC` alias
+   |
+   - from datetime import datetime, timezone
+1  + from datetime import datetime, timezone, UTC
+2  | from pathlib import Path
+--------------------------------------------------------------------------------
+32 |     return (
+   -         datetime.now(timezone.utc)
+33 +         datetime.now(UTC)
+34 |         .isoformat(timespec="microseconds")
+   |
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+   --> reports\lr3\lr3_finalize_helper.py:120:9
+    |
+118 |               totals["num_branches"])==(374,385,78,88),"Coverage mismatch")
+119 |     controls={}
+120 |     for name in M:
+    |         ^^^^^^^^^
+121 |         for prefix,sha in (("control-r0-",R0),("control-",M[name])):
+    |                                                           -------
+122 |             data=read_json(rep/f"{prefix}{name}.json")
+123 |             need(data["commit"]==sha and data["result"]=="PASS","Control mismatch")
+    |
+help: Use `for name, value in M.items()` instead
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+   --> reports\lr3\lr3_finalize_helper.py:132:9
+    |
+130 |     need([(v["priority"],v["assignee_id"]) for v in a+mb]
+131 |          ==[("medium",1),("medium",1),("medium",1),("high",1)],"M2 GET mismatch")
+132 |     for card in F:
+    |         ^^^^^^^^^
+133 |         for phase,count in (("before",1),("after",1),("target-repeat",1),("full-t1",407)):
+134 |             data=read_json(f/f"pytest-{card.lower()}-{phase}-summary.json")
+135 |             need(data["verified"] and data["tests_tree"]==TREE and data["tests_commit"]==T1
+136 |                  and data["collected"]==count and data["code_commit"]==(M[card] if phase=="before" else F[card]),
+    |                                                                                                         -------
+137 |                  f"Fix evidence mismatch {card}/{phase}")
+138 |             need(data["exit_code"]==(1 if phase=="before" else 0),"Target/full exit mismatch")
+139 |         r=read_json(f/f"ruff-{card.lower()}-fixed-summary.json")
+140 |         need(r["exit_code"]==0 and r["code_commit"]==F[card],"Ruff evidence mismatch")
+    |                                                      -------
+141 |         control=read_json(f/f"control-{card.lower()}-fixed.json")
+142 |         need(control["result"]=="PASS" and control["commit"]==F[card],"Fixed control mismatch")
+    |                                                               -------
+143 |         for name in (f"fix-{card.lower()}.patch",):
+144 |             need((f/name).stat().st_size>0,"Missing fix diff")
+    |
+help: Use `for card, value in F.items()` instead
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> reports\lr3\lr3_finalize_helper.py:183:5
+    |
+181 |   def http_security(root,out):
+182 |       sys.path.insert(0,str(root))
+183 | /     from fastapi.testclient import TestClient
+184 | |     from app.main import create_app
+185 | |     from app import database
+    | |____________________________^
+186 |       result={"commit":T1,"test_database":"unique TemporaryDirectory/control.db","checks":[]}
+187 |       def record(name,ok,**detail):
+    |
+help: Organize imports
+    |
+183 |     from fastapi.testclient import TestClient
+    -     from app.main import create_app
+184 +
+185 |     from app import database
+186 +     from app.main import create_app
+187 |     result={"commit":T1,"test_database":"unique TemporaryDirectory/control.db","checks":[]}
+    |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> reports\lr3\lr3_finalize_helper.py:189:5
+    |
+187 |       def record(name,ok,**detail):
+188 |           result["checks"].append({"check":name,"passed":bool(ok),**detail})
+189 | /     with tempfile.TemporaryDirectory(prefix="lr3-security-") as t:
+190 | |         with TestClient(create_app(Path(t)/"control.db")) as c:
+    | |_______________________________________________________________^
+191 |               post=c.post("/issues",json={"title":"O'Brien","priority":"medium"})
+192 |               need(post.status_code==201,"Security setup failed")
+    |
+help: Combine `with` statements
+
+C401 Unnecessary generator (rewrite as a set comprehension)
+   --> reports\lr3\lr3_finalize_helper.py:257:18
+    |
+255 |     tracked=git(root,"ls-files","-z",binary=True).decode("utf-8").split("\0")
+256 |     history=git(root,"log","--all","--format=","--name-only","-z",binary=True).decode("utf-8").split("\0")
+257 |     paths=sorted(set(t.strip("\n") for t in tracked+history if t.strip("\n")))
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+258 |     path_flags=[p for p in paths if db_path(p)]
+259 |     def scan(raw,location):
+    |
+help: Rewrite as a set comprehension
+    |
+256 |     history=git(root,"log","--all","--format=","--name-only","-z",binary=True).decode("utf-8").split("\0")
+    -     paths=sorted(set(t.strip("\n") for t in tracked+history if t.strip("\n")))
+257 +     paths=sorted({t.strip("\n") for t in tracked+history if t.strip("\n")})
+258 |     path_flags=[p for p in paths if db_path(p)]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+C401 Unnecessary generator (rewrite as a set comprehension)
+   --> reports\lr3\lr3_finalize_helper.py:278:16
+    |
+276 |         scan(git(root,"cat-file","blob",oid,binary=True),f"history:{oid}:{name}")
+277 |     # Include tracked working bytes and candidate report files, not ignored local DBs.
+278 |     candidates=set(p for p in tracked if p)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+279 |     for name in git(root,"ls-files","--others","--exclude-standard","-z","--","reports/lr3",binary=True).decode("utf-8").split("\0"):
+280 |         if name:candidates.add(name)
+    |
+help: Rewrite as a set comprehension
+    |
+277 |     # Include tracked working bytes and candidate report files, not ignored local DBs.
+    -     candidates=set(p for p in tracked if p)
+278 +     candidates={p for p in tracked if p}
+279 |     for name in git(root,"ls-files","--others","--exclude-standard","-z","--","reports/lr3",binary=True).decode("utf-8").split("\0"):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 Unpacked variable `controls` is never used
+   --> reports\lr3\lr3_finalize_helper.py:528:14
+    |
+526 |     rep=root/"reports"/"lr3"
+527 |     version=preflight(root,rep)
+528 |     ids,rows,controls,bandits=evidence(root,rep)
+    |              ^^^^^^^^
+529 |     out=rep/"final-verification";out.mkdir()
+530 |     before=snapshot_db(root)
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+527 |     version=preflight(root,rep)
+    -     ids,rows,controls,bandits=evidence(root,rep)
+528 +     ids,rows,_controls,bandits=evidence(root,rep)
+529 |     out=rep/"final-verification";out.mkdir()
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF059 Unpacked variable `bandits` is never used
+   --> reports\lr3\lr3_finalize_helper.py:528:23
+    |
+526 |     rep=root/"reports"/"lr3"
+527 |     version=preflight(root,rep)
+528 |     ids,rows,controls,bandits=evidence(root,rep)
+    |                       ^^^^^^^
+529 |     out=rep/"final-verification";out.mkdir()
+530 |     before=snapshot_db(root)
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+527 |     version=preflight(root,rep)
+    -     ids,rows,controls,bandits=evidence(root,rep)
+528 +     ids,rows,controls,_bandits=evidence(root,rep)
+529 |     out=rep/"final-verification";out.mkdir()
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> reports\lr3\lr3_fix_helper.py:214:5
+    |
+212 |       # No modification of T1: a separate control scenario in an isolated SQLite DB.
+213 |       sys.path.insert(0, str(work))
+214 | /     from fastapi.testclient import TestClient
+215 | |     from app.main import create_app
+216 | |     import app
+    | |______________^
+217 |       require(Path(app.__file__).resolve().parent == (work / "app").resolve(),
+218 |               "Wrong application imported in control")
+    |
+help: Organize imports
+    |
+214 |     from fastapi.testclient import TestClient
+    -     from app.main import create_app
+215 +
+216 |     import app
+217 +     from app.main import create_app
+218 |     require(Path(app.__file__).resolve().parent == (work / "app").resolve(),
+    |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> reports\lr3\lr3_fix_helper.py:221:9
+    |
+219 |       report = {"mutation": name, "version": f"{name}-fixed", "commit": commit, "events": []}
+220 |       try:
+221 | /         with tempfile.TemporaryDirectory(prefix=f"lr3-{name.lower()}-fixed-control-") as tmp:
+222 | |             with TestClient(create_app(Path(tmp) / "control.db")) as client:
+    | |____________________________________________________________________________^
+223 |                   def send(method, path, body=None):
+224 |                       response = client.request(method, path, **({"json": body} if body is not None else {}))
+    |
+help: Combine `with` statements
+
+BLE001 Do not catch blind exception: `Exception`
+   --> reports\lr3\lr3_fix_helper.py:246:12
+    |
+244 |                                 "Title roundtrip failed")
+245 |         report["result"] = "PASS"
+246 |     except Exception as exc:
+    |            ^^^^^^^^^
+247 |         report["result"] = "FAIL"
+248 |         report["error"] = f"{type(exc).__name__}: {exc}"
+    |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> reports\lr3\lr3_fix_helper.py:308:17
+    |
+306 |         work = worktrees[name].parent / f"{name}-fixed"
+307 |         require(not work.exists(), f"Existing worktree: {work}")
+308 |         probe = subprocess.run(["git", "-C", str(root), "show-ref", "--verify", "--quiet",
+    |                 ^^^^^^^^^^^^^^
+309 |                                 f"refs/heads/{branch}"]).returncode
+310 |         require(probe == 1, f"Branch already exists or Git error: {branch}")
+    |
+help: Add explicit `check=False`
+    |
+308 |         probe = subprocess.run(["git", "-C", str(root), "show-ref", "--verify", "--quiet",
+    -                                 f"refs/heads/{branch}"]).returncode
+309 +                                 f"refs/heads/{branch}"], check=False).returncode
+310 |         require(probe == 1, f"Branch already exists or Git error: {branch}")
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> reports\lr3\lr3_mutation_helper.py:1:1
+  |
+1 | / import json
+2 | | import sys
+3 | | from pathlib import Path
+4 | | from tempfile import TemporaryDirectory
+  | |_______________________________________^
+5 |
+6 |   def replace_once(text, old, new):
+  |
+help: Organize imports
+  |
+5 |
+6 +
+7 | def replace_once(text, old, new):
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> reports\lr3\lr3_mutation_helper.py:95:5
+   |
+93 |   def control(root, name, mode, sha, output):
+94 |       sys.path.insert(0, str(root))
+95 | /     from fastapi.testclient import TestClient
+96 | |     from app.main import create_app
+   | |___________________________________^
+97 |
+98 |       report = {"card": name, "version": mode, "commit": sha, "events": []}
+   |
+help: Organize imports
+   |
+95 |     from fastapi.testclient import TestClient
+96 +
+97 |     from app.main import create_app
+   |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> reports\lr3\lr3_mutation_helper.py:105:9
+    |
+104 |       try:
+105 | /         with TemporaryDirectory(prefix=f"lr3-{name.lower()}-") as tmp:
+106 | |             with TestClient(create_app(Path(tmp) / "control.db")) as client:
+    | |____________________________________________________________________________^
+107 |                   def send(method, path, body=None):
+108 |                       options = {} if body is None else {"json": body}
+    |
+help: Combine `with` statements
+
+BLE001 Do not catch blind exception: `Exception`
+   --> reports\lr3\lr3_mutation_helper.py:180:12
+    |
+178 |                                 "Unexpected row after failed POST")
+179 |         report["result"] = "PASS"
+180 |     except Exception as exc:
+    |            ^^^^^^^^^
+181 |         report["result"] = "FAIL"
+182 |         report["error"] = f"{type(exc).__name__}: {exc}"
+    |
+
+UP022 Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+   --> scripts\evaluate_triage.py:99:15
+    |
+ 98 |   def git_bytes(root: Path, *args: str) -> bytes:
+ 99 |       process = subprocess.run(
+    |  _______________^
+100 | |         ["git", *args], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+101 | |         check=False,
+102 | |     )
+    | |_____^
+103 |       if process.returncode:
+104 |           raise RuntimeError(
+    |
+help: Replace with `capture_output` keyword argument
+    |
+99  |     process = subprocess.run(
+    -         ["git", *args], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    -         check=False,
+100 +         ["git", *args], cwd=root, capture_output=True, check=False,
+101 |     )
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:563:9
+    |
+561 |       lines = [
+562 |           "# Ручна перевірка summary — чернетка", "",
+563 | /         "Оцінки нижче запропоновані для підтвердження студентом. "
+564 | |         "Це не незалежне зовнішнє рецензування і не автоматична перевірка української мови.",
+    | |____________________________________________________________________________________________^
+565 |           "За рівності нормалізованому оригіналу текст зберігає усю надану інформацію; "
+566 |           "будь-які відмінності потребують ручної перевірки.", "",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+562 |         "# Ручна перевірка summary — чернетка", "",
+    -         "Оцінки нижче запропоновані для підтвердження студентом. "
+    -         "Це не незалежне зовнішнє рецензування і не автоматична перевірка української мови.",
+563 +         ("Оцінки нижче запропоновані для підтвердження студентом. "
+564 +         "Це не незалежне зовнішнє рецензування і не автоматична перевірка української мови."),
+565 |         "За рівності нормалізованому оригіналу текст зберігає усю надану інформацію; "
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:565:9
+    |
+563 |           "Оцінки нижче запропоновані для підтвердження студентом. "
+564 |           "Це не незалежне зовнішнє рецензування і не автоматична перевірка української мови.",
+565 | /         "За рівності нормалізованому оригіналу текст зберігає усю надану інформацію; "
+566 | |         "будь-які відмінності потребують ручної перевірки.", "",
+    | |___________________________________________________________^
+567 |       ]
+568 |       reviews = []
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+564 |         "Це не незалежне зовнішнє рецензування і не автоматична перевірка української мови.",
+    -         "За рівності нормалізованому оригіналу текст зберігає усю надану інформацію; "
+    -         "будь-які відмінності потребують ручної перевірки.", "",
+565 +         ("За рівності нормалізованому оригіналу текст зберігає усю надану інформацію; "
+566 +         "будь-які відмінності потребують ручної перевірки."), "",
+567 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:602:9
+    |
+600 |       "TRI-02": (
+601 |           ("other", "medium"),
+602 | /         "Ознаки мобільної верстки (телефон, екран, список) не збігаються "
+603 | |         "з наявними frontend-префіксами. Класифікатор обирає other, а пошук — C-OTHER. "
+604 | |         "Це помилка категорії та Hit@2; medium відповідає частковому впливу.",
+    | |_____________________________________________________________________________^
+605 |       ),
+606 |       "TRI-03": (
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+601 |         ("other", "medium"),
+    -         "Ознаки мобільної верстки (телефон, екран, список) не збігаються "
+602 +         ("Ознаки мобільної верстки (телефон, екран, список) не збігаються "
+603 |         "з наявними frontend-префіксами. Класифікатор обирає other, а пошук — C-OTHER. "
+    -         "Це помилка категорії та Hit@2; medium відповідає частковому впливу.",
+604 +         "Це помилка категорії та Hit@2; medium відповідає частковому впливу."),
+605 |     ),
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:608:9
+    |
+606 |       "TRI-03": (
+607 |           ("frontend", "medium"),
+608 | /         "Кнопка визначає frontend, але колір/рамка/макет та формулювання "
+609 | |         "про працездатність не задовольняють наявну комбінацію _COSMETIC і _WORKING. "
+610 | |         "Тому діє загальний medium. Ця заявка вже окремо перевірялася до фіксації.",
+    | |___________________________________________________________________________________^
+611 |       ),
+612 |       "TRI-06": (
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+607 |         ("frontend", "medium"),
+    -         "Кнопка визначає frontend, але колір/рамка/макет та формулювання "
+608 +         ("Кнопка визначає frontend, але колір/рамка/макет та формулювання "
+609 |         "про працездатність не задовольняють наявну комбінацію _COSMETIC і _WORKING. "
+    -         "Тому діє загальний medium. Ця заявка вже окремо перевірялася до фіксації.",
+610 +         "Тому діє загальний medium. Ця заявка вже окремо перевірялася до фіксації."),
+611 |     ),
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:614:9
+    |
+612 |       "TRI-06": (
+613 |           ("backend", "medium"),
+614 | /         "API розпізнається; фраза «альтернативи немає» не є одним із наявних "
+615 | |         "шаблонів _NO_WORKAROUND, тож повне блокування не дає high.",
+    | |____________________________________________________________________^
+616 |       ),
+617 |       "TRI-13": (
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+613 |         ("backend", "medium"),
+    -         "API розпізнається; фраза «альтернативи немає» не є одним із наявних "
+    -         "шаблонів _NO_WORKAROUND, тож повне блокування не дає high.",
+614 +         ("API розпізнається; фраза «альтернативи немає» не є одним із наявних "
+615 +         "шаблонів _NO_WORKAROUND, тож повне блокування не дає high."),
+616 |     ),
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:619:9
+    |
+617 |       "TRI-13": (
+618 |           ("account", "medium"),
+619 | /         "Ознака входу визначає account, але підтвердження порушення розмежування "
+620 | |         "доступу сформульовано інакше, ніж шаблон _BREACH. Наслідок high не розпізнаний.",
+    | |_________________________________________________________________________________________^
+621 |       ),
+622 |       "TRI-17": (
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+618 |         ("account", "medium"),
+    -         "Ознака входу визначає account, але підтвердження порушення розмежування "
+    -         "доступу сформульовано інакше, ніж шаблон _BREACH. Наслідок high не розпізнаний.",
+619 +         ("Ознака входу визначає account, але підтвердження порушення розмежування "
+620 +         "доступу сформульовано інакше, ніж шаблон _BREACH. Наслідок high не розпізнаний."),
+621 |     ),
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:624:9
+    |
+622 |       "TRI-17": (
+623 |           ("other", "medium"),
+624 | /         "Запит нової можливості не містить ознаки роботи з _WORKING у формі, "
+625 | |         "яка задана правилами: «несправностей немає» не дорівнює «збоїв немає». "
+626 | |         "Через це побажання отримує medium замість low.",
+    | |________________________________________________________^
+627 |       ),
+628 |   }
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+623 |         ("other", "medium"),
+    -         "Запит нової можливості не містить ознаки роботи з _WORKING у формі, "
+624 +         ("Запит нової можливості не містить ознаки роботи з _WORKING у формі, "
+625 |         "яка задана правилами: «несправностей немає» не дорівнює «збоїв немає». "
+    -         "Через це побажання отримує medium замість low.",
+626 +         "Через це побажання отримує medium замість low."),
+627 |     ),
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:635:9
+    |
+633 |       lines = [
+634 |           "# Аналіз п'яти помилок або складних випадків", "",
+635 | /         "За фактичним результатом незмінного baseline. Це пояснення, а не зміна "
+636 | |         "правил, карток чи prompt. Підтвердити оцінки на захисті.", "",
+    | |__________________________________________________________________^
+637 |       ]
+638 |       for issue_id, (predicted, diagnosis) in DIAGNOSES.items():
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+634 |         "# Аналіз п'яти помилок або складних випадків", "",
+    -         "За фактичним результатом незмінного baseline. Це пояснення, а не зміна "
+    -         "правил, карток чи prompt. Підтвердити оцінки на захисті.", "",
+635 +         ("За фактичним результатом незмінного baseline. Це пояснення, а не зміна "
+636 +         "правил, карток чи prompt. Підтвердити оцінки на захисті."), "",
+637 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:655:9
+    |
+653 |       lines.extend([
+654 |           "## Межі висновків", "",
+655 | /         "Відкритий контрольний набір містить 20 заявок; висновки не "
+656 | |         "узагальнюються на всі реальні звернення. TRI-03 використовувалася "
+657 | |         "до фіксації для окремого тесту API та A1–A4, але правила за нею не "
+658 | |         "змінювалися. Не було сліпого тесту. A1–A4 не входять до знаменника 20; "
+659 | |         "результати MockLLM не оцінюють якість LLM.", "",
+    | |____________________________________________________^
+660 |       ])
+661 |       (report / "error-analysis.md").write_text("\n".join(lines), encoding="utf-8")
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+654 |         "## Межі висновків", "",
+    -         "Відкритий контрольний набір містить 20 заявок; висновки не "
+655 +         ("Відкритий контрольний набір містить 20 заявок; висновки не "
+656 |         "узагальнюються на всі реальні звернення. TRI-03 використовувалася "
+657 |         "до фіксації для окремого тесту API та A1–A4, але правила за нею не "
+658 |         "змінювалися. Не було сліпого тесту. A1–A4 не входять до знаменника 20; "
+    -         "результати MockLLM не оцінюють якість LLM.", "",
+659 +         "результати MockLLM не оцінюють якість LLM."), "",
+660 |     ])
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:691:13
+    |
+689 |           f"| Виклики провайдера | {b['provider_calls']} |",
+690 |           f"| Service latency: медіана, максимум, n | {t['median_ms']} мс, {t['max_ms']} мс, {t['n']} |",
+691 |           "", "100% fallback у disabled — нормальна поведінка контракту. "
+    |  _____________^
+692 | |         "Schema validity N/A через нуль спроб.", "",
+    | |_______________________________________________^
+693 |           "## Окремі технічні прогони", "",
+694 |           "| Прогін | n | Виклики | Schema validity | Fallback | Медіана / макс., мс |",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+690 |         f"| Service latency: медіана, максимум, n | {t['median_ms']} мс, {t['max_ms']} мс, {t['n']} |",
+    -         "", "100% fallback у disabled — нормальна поведінка контракту. "
+    -         "Schema validity N/A через нуль спроб.", "",
+691 +         "", ("100% fallback у disabled — нормальна поведінка контракту. "
+692 +         "Schema validity N/A через нуль спроб."), "",
+693 |         "## Окремі технічні прогони", "",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:706:13
+    |
+704 |           )
+705 |       lines.extend([
+706 |           "", "Mock — синтетичні сценарії; точність рішень реальної моделі, "
+    |  _____________^
+707 | |         "токени й вартість N/A. Якісні метрики не обчислюються для scripted mock.", "",
+    | |__________________________________________________________________________________^
+708 |           "Час disabled виміряно прямим викликом сервісу, включно з локальним пошуком; "
+709 |           "HTTP-прогони мають додаткове вимірювання http_elapsed_ms. Симульований "
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+705 |     lines.extend([
+    -         "", "Mock — синтетичні сценарії; точність рішень реальної моделі, "
+    -         "токени й вартість N/A. Якісні метрики не обчислюються для scripted mock.", "",
+706 +         "", ("Mock — синтетичні сценарії; точність рішень реальної моделі, "
+707 +         "токени й вартість N/A. Якісні метрики не обчислюються для scripted mock."), "",
+708 |         "Час disabled виміряно прямим викликом сервісу, включно з локальним пошуком; "
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:708:9
+    |
+706 |           "", "Mock — синтетичні сценарії; точність рішень реальної моделі, "
+707 |           "токени й вартість N/A. Якісні метрики не обчислюються для scripted mock.", "",
+708 | /         "Час disabled виміряно прямим викликом сервісу, включно з локальним пошуком; "
+709 | |         "HTTP-прогони мають додаткове вимірювання http_elapsed_ms. Симульований "
+710 | |         "TimeoutError не є фактичним очікуванням 8 секунд.", "",
+    | |___________________________________________________________^
+711 |           "Деталі: baseline-results.jsonl, security-results.jsonl, "
+712 |           "security-comparison.json, mock-scenarios.jsonl, summary-review.md, "
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+707 |         "токени й вартість N/A. Якісні метрики не обчислюються для scripted mock.", "",
+    -         "Час disabled виміряно прямим викликом сервісу, включно з локальним пошуком; "
+708 +         ("Час disabled виміряно прямим викликом сервісу, включно з локальним пошуком; "
+709 |         "HTTP-прогони мають додаткове вимірювання http_elapsed_ms. Симульований "
+    -         "TimeoutError не є фактичним очікуванням 8 секунд.", "",
+710 +         "TimeoutError не є фактичним очікуванням 8 секунд."), "",
+711 |         "Деталі: baseline-results.jsonl, security-results.jsonl, "
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\evaluate_triage.py:711:9
+    |
+709 |           "HTTP-прогони мають додаткове вимірювання http_elapsed_ms. Симульований "
+710 |           "TimeoutError не є фактичним очікуванням 8 секунд.", "",
+711 | /         "Деталі: baseline-results.jsonl, security-results.jsonl, "
+712 | |         "security-comparison.json, mock-scenarios.jsonl, summary-review.md, "
+713 | |         "error-analysis.md та frozen-version.json.", "",
+    | |___________________________________________________^
+714 |       ])
+715 |       (report / "metrics.md").write_text("\n".join(lines), encoding="utf-8")
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+710 |         "TimeoutError не є фактичним очікуванням 8 секунд.", "",
+    -         "Деталі: baseline-results.jsonl, security-results.jsonl, "
+711 +         ("Деталі: baseline-results.jsonl, security-results.jsonl, "
+712 |         "security-comparison.json, mock-scenarios.jsonl, summary-review.md, "
+    -         "error-analysis.md та frozen-version.json.", "",
+713 +         "error-analysis.md та frozen-version.json."), "",
+714 |     ])
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+UP017 [*] Use `datetime.UTC` alias
+   --> scripts\evaluate_triage.py:776:34
+    |
+774 |     version = verify_frozen(root, args.frozen_commit)
+775 |     frozen = version["frozen_commit"]
+776 |     experiment_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    |                                  ^^^^^^^^^^^^
+777 |     report = root / "reports/lr4/evaluation" / experiment_id
+778 |     report.mkdir(parents=True, exist_ok=False)
+    |
+help: Convert to `datetime.UTC` alias
+    |
+13  | from contextlib import contextmanager
+    - from datetime import datetime, timezone
+14  + from datetime import datetime, timezone, UTC
+15  | from pathlib import Path
+--------------------------------------------------------------------------------
+775 |     frozen = version["frozen_commit"]
+    -     experiment_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+776 +     experiment_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+777 |     report = root / "reports/lr4/evaluation" / experiment_id
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\evaluate_triage.py:793:12
+    |
+791 |         print("\nControl metrics:")
+792 |         print(json.dumps(groups["control_disabled"], ensure_ascii=False, indent=2))
+793 |     except Exception as exc:
+    |            ^^^^^^^^^
+794 |         status["error"] = f"{type(exc).__name__}: {exc}"
+795 |         print(status["error"], file=sys.stderr)
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> scripts\evaluate_triage.py:805:12
+    |
+803 |     try:
+804 |         sys.exit(main())
+805 |     except Exception as exc:
+    |            ^^^^^^^^^
+806 |         print(f"Preflight failed: {exc}", file=sys.stderr)
+807 |         sys.exit(1)
+    |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\test_system.py:66:5
+   |
+64 |       initialize_database(db_path)
+65 |
+66 | /     with pytest.raises(sqlite3.IntegrityError):
+67 | |         with get_connection(db_path) as connection:
+   | |___________________________________________________^
+68 |               connection.execute(
+69 |                   """
+   |
+help: Combine `with` statements
+
+SIM117 [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> tests\test_system.py:95:5
+   |
+94 |   def test_restart_preserves_existing_data(db_path):
+95 | /     with TestClient(create_app(db_path)):
+96 | |         with get_connection(db_path) as connection:
+   | |___________________________________________________^
+97 |               connection.execute(
+98 |                   """
+   |
+help: Combine `with` statements
+    |
+94  | def test_restart_preserves_existing_data(db_path):
+    -     with TestClient(create_app(db_path)):
+    -         with get_connection(db_path) as connection:
+    -             connection.execute(
+    -                 """
+95  +     with TestClient(create_app(db_path)), get_connection(db_path) as connection:
+96  +         connection.execute(
+97  +             """
+98  |                 INSERT INTO issues (title, created_at)
+99  |                 VALUES (?, ?)
+100 |                 """,
+    -                 (
+    -                     "Persistent issue",
+    -                     "2026-01-01T10:00:00.000000Z",
+    -                 ),
+    -             )
+101 +             (
+102 +                 "Persistent issue",
+103 +                 "2026-01-01T10:00:00.000000Z",
+104 +             ),
+105 +         )
+106 |
+    |
+
+SIM117 [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> tests\test_system.py:108:5
+    |
+106 |               )
+107 |
+108 | /     with TestClient(create_app(db_path)):
+109 | |         with get_connection(db_path) as connection:
+    | |___________________________________________________^
+110 |               issue = connection.execute(
+111 |                   "SELECT title FROM issues"
+    |
+help: Combine `with` statements
+    |
+107 |
+    -     with TestClient(create_app(db_path)):
+    -         with get_connection(db_path) as connection:
+    -             issue = connection.execute(
+    -                 "SELECT title FROM issues"
+    -             ).fetchone()
+108 +     with TestClient(create_app(db_path)), get_connection(db_path) as connection:
+109 +         issue = connection.execute(
+110 +             "SELECT title FROM issues"
+111 +         ).fetchone()
+112 |
+    |
+
+Found 38 errors.
+[*] 8 fixable with `--fix` (18 unsafe fixes available with `--fix --unsafe-fixes`).

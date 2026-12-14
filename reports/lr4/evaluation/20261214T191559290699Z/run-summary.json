@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "experiment_id": "20261214T191559290699Z",
+  "frozen_commit": "716d6ba80bd3eff2452b2cd5f12e8f7bf05c9365",
+  "report_directory": "reports/lr4/evaluation/20261214T191559290699Z",
+  "control_evaluation": "20 disabled records",
+  "real_model_enabled": false,
+  "frozen_files_unchanged": true
+}
