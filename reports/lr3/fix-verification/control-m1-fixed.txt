@@ -1,0 +1,6 @@
+Command: C:\Users\yarik\mini_issue_trackerlab\.venv\Scripts\python.exe C:\Users\yarik\mini_issue_trackerlab\reports\lr3\lr3_fix_helper.py control C:\Users\yarik\mini_issue_trackerlab-lr3-worktrees\M1-fixed M1 C:\Users\yarik\mini_issue_trackerlab\reports\lr3\fix-verification\control-m1-fixed.json 4a22f12f5cdca683a9d9bd83af60274dda24bc32
+C:\Users\yarik\mini_issue_trackerlab\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+M1-fixed control: PASS
+
+exit_code=0; elapsed_seconds=0.592

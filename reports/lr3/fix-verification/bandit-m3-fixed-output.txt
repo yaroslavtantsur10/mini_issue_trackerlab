@@ -1,0 +1,8 @@
+Command: C:\Users\yarik\mini_issue_trackerlab\.venv\Scripts\python.exe -m bandit -r app -f json -o C:\Users\yarik\mini_issue_trackerlab\reports\lr3\bandit-m3-fixed.json
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[json]	INFO	JSON output written to file: C:\Users\yarik\mini_issue_trackerlab\reports\lr3\bandit-m3-fixed.json
+
+exit_code=0; elapsed_seconds=0.242

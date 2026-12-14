@@ -1,0 +1,4 @@
+Command: C:\Users\yarik\mini_issue_trackerlab\.venv\Scripts\python.exe -m ruff check app C:\Users\yarik\AppData\Local\Temp\lr3-m1-ruff-zrelzpo0\tests --select E4,E7,E9,F,I
+All checks passed!
+
+exit_code=0; elapsed_seconds=0.106

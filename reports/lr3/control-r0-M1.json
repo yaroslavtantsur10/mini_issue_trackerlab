@@ -1,0 +1,81 @@
+{
+  "card": "M1",
+  "version": "R0",
+  "commit": "2ec7434f5261057696cb43ff1b19cbba6c269253",
+  "events": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "request": null,
+      "status": 200,
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/issues",
+      "request": {
+        "title": "Status control"
+      },
+      "status": 201,
+      "response": {
+        "id": 1,
+        "title": "Status control",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:07.968550Z"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/issues/1/status",
+      "request": {
+        "status": "CLOSED"
+      },
+      "status": 200,
+      "response": {
+        "id": 1,
+        "title": "Status control",
+        "description": "",
+        "status": "CLOSED",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:07.968550Z"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/issues/1/status",
+      "request": {
+        "status": "OPEN"
+      },
+      "status": 409,
+      "response": {
+        "error": {
+          "code": "INVALID_STATUS_TRANSITION",
+          "message": "\u041f\u0435\u0440\u0435\u0445\u0456\u0434 CLOSED -> OPEN \u0437\u0430\u0431\u043e\u0440\u043e\u043d\u0435\u043d\u043e",
+          "details": []
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/issues/1",
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": 1,
+        "title": "Status control",
+        "description": "",
+        "status": "CLOSED",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:07.968550Z"
+      }
+    }
+  ],
+  "result": "PASS"
+}

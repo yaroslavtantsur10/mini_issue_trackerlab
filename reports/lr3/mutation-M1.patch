@@ -1,0 +1,13 @@
+diff --git a/app/services.py b/app/services.py
+index 99e942e..c6cdb0c 100644
+--- a/app/services.py
++++ b/app/services.py
+@@ -7,7 +7,7 @@ from app.schemas import CommentCreate, IssueCreate, IssueStatus, IssueUpdate, Pr
+ ALLOWED_STATUS_TRANSITIONS = {
+     "OPEN": {"IN_PROGRESS", "CLOSED"},
+     "IN_PROGRESS": {"CLOSED"},
+-    "CLOSED": set(),
++    "CLOSED": {"OPEN"},
+ }
+ 
+ 

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.140" timestamp="2026-12-14T16:40:10.893141+00:00" hostname="DESKTOP-EHV18D2"><testcase classname="tests.test_lr3_ai" name="test_lr3_title_roundtrip_and_persistence[apostrophe-title]" time="0.054"><failure message="assert 500 == 201&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">db_path = WindowsPath('C:/Users/yarik/AppData/Local/Temp/lr3-m3-before-c1j4pb7q/db-tmp/test_lr3_title_roundtrip_and_p0/test.db')
+title = "O'Brien"
+
+    @pytest.mark.parametrize(
+        "title",
+        ["Save button", "O'Brien"],
+        ids=["ordinary-title", "apostrophe-title"],
+    )
+    def test_lr3_title_roundtrip_and_persistence(
+        db_path,
+        title,
+    ):
+        with TestClient(create_app(db_path)) as client:
+&gt;           created = _create_issue(
+                client,
+                title=title,
+            )
+
+..\..\AppData\Local\Temp\lr3-m3-before-c1j4pb7q\tests\test_lr3_ai.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = &lt;starlette.testclient.TestClient object at 0x00000286BB5C3FD0&gt;
+fields = {'title': "O'Brien"}
+
+    def _create_issue(client, **fields):
+        response = client.post("/issues", json=fields)
+    
+&gt;       assert response.status_code == 201
+E       assert 500 == 201
+E        +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+..\..\AppData\Local\Temp\lr3-m3-before-c1j4pb7q\tests\test_lr3_ai.py:10: AssertionError</failure></testcase></testsuite></testsuites>

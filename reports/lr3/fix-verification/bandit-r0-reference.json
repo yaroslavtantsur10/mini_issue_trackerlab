@@ -1,0 +1,7 @@
+{
+  "code_commit": "2ec7434f5261057696cb43ff1b19cbba6c269253",
+  "version": "1.9.4",
+  "report": "bandit-r0.json",
+  "parameters": "-r app -f json",
+  "findings": 0
+}

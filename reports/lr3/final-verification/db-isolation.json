@@ -1,0 +1,11 @@
+{
+  "commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "working_db_files_before": [
+    "data/tracker.db"
+  ],
+  "working_db_files_after": [
+    "data/tracker.db"
+  ],
+  "unchanged": true,
+  "note": "Comparison uses SHA-256 in memory; no working database content copied."
+}

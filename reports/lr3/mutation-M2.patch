@@ -1,0 +1,51 @@
+diff --git a/app/routes.py b/app/routes.py
+index 0c7b071..7362d6f 100644
+--- a/app/routes.py
++++ b/app/routes.py
+@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
+ from fastapi.exceptions import RequestValidationError
+ from fastapi.responses import JSONResponse
+ from fastapi.routing import APIRoute
++from pydantic import ValidationError
+ 
+ from app.schemas import (
+     CommentCreate,
+@@ -294,6 +295,38 @@ class ContractRoute(APIRoute):
+                     ),
+                 )
+ 
++                # M2: premature commit before full payload validation.
++                if self.path == "/issues/{id}" and request.method == "PATCH":
++                    body = await request.json()
++                    assignee = body.get("assignee_id")
++                    if (
++                        type(assignee) is int
++                        and assignee > 2
++                        and "priority" in body
++                    ):
++                        try:
++                            partial = IssueUpdate.model_validate(
++                                {
++                                    key: value
++                                    for key, value in body.items()
++                                    if key != "assignee_id"
++                                }
++                            )
++                            issue_id = parse_issue_id(request.path_params["id"])
++                            update_issue(
++                                request.app.state.db_path,
++                                issue_id,
++                                IssueUpdate(priority=partial.priority),
++                            )
++                        except (
++                            ValidationError,
++                            InputValidationError,
++                            IssueNotFoundError,
++                            IssueClosedError,
++                            sqlite3.Error,
++                        ):
++                            pass
++
+                 return await original_handler(request)
+ 
+             except InputValidationError as exception:

@@ -1,0 +1,81 @@
+{
+  "card": "M3",
+  "version": "R0",
+  "commit": "2ec7434f5261057696cb43ff1b19cbba6c269253",
+  "events": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "request": null,
+      "status": 200,
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/issues",
+      "request": {
+        "title": "Save button"
+      },
+      "status": 201,
+      "response": {
+        "id": 1,
+        "title": "Save button",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:12.691343Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/issues/1",
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": 1,
+        "title": "Save button",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:12.691343Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/issues",
+      "request": {
+        "title": "O'Brien"
+      },
+      "status": 201,
+      "response": {
+        "id": 2,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:12.714005Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/issues/2",
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": 2,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:12.714005Z"
+      }
+    }
+  ],
+  "result": "PASS"
+}

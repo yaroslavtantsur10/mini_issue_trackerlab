@@ -1,0 +1,26 @@
+{
+  "mutation": "M1",
+  "phase": "before",
+  "code_commit": "84b6f466222c53874ac10c8e8943ed706fea7bd1",
+  "app_tree": "42cb628fbced504b61b90893825ea577330fb595",
+  "tests_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "tests_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "selection": "tests/test_status.py::test_status_closed_reverse_rejected[OPEN]",
+  "collected": 1,
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "skipped": 0,
+  "exit_code": 1,
+  "time_seconds": 0.808,
+  "expected": "FAIL",
+  "verified": true,
+  "failed_testcases": [
+    {
+      "classname": "tests.test_status",
+      "name": "test_status_closed_reverse_rejected[OPEN]",
+      "time": "0.086"
+    }
+  ],
+  "failure_text": "status_client = <starlette.testclient.TestClient object at 0x0000026506923F50>\ntarget = 'OPEN'\n\n    @pytest.mark.parametrize(\n        \"target\",\n        [\"OPEN\", \"IN_PROGRESS\"],\n    )\n    def test_status_closed_reverse_rejected(\n        status_client,\n        target,\n    ):\n        issue = create_issue_for_status(\n            status_client,\n            \"CLOSED\",\n        )\n    \n>       assert_rejected_transition(\n            status_client,\n            issue,\n            target,\n        )\n\n..\\..\\AppData\\Local\\Temp\\lr3-m1-before-p3bs8o5c\\tests\\test_status.py:235: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nclient = <starlette.testclient.TestClient object at 0x0000026506923F50>\nbefore = {'id': 1, 'title': 'Status test issue', 'description': 'Original description', 'status': 'CLOSED', ...}\ntarget = 'OPEN'\n\n    def assert_rejected_transition(client, before, target):\n        response = client.patch(\n            f\"/issues/{before['id']}/status\",\n            json={\"status\": target},\n        )\n    \n>       assert_status_error(\n            response,\n            409,\n            \"INVALID_STATUS_TRANSITION\",\n        )\n\n..\\..\\AppData\\Local\\Temp\\lr3-m1-before-p3bs8o5c\\tests\\test_status.py:115: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nresponse = <Response [200 OK]>, status_code = 409\nerror_code = 'INVALID_STATUS_TRANSITION'\n\n    def assert_status_error(response, status_code, error_code):\n>       assert response.status_code == status_code\nE       assert 200 == 409\nE        +  where 200 = <Response [200 OK]>.status_code\n\n..\\..\\AppData\\Local\\Temp\\lr3-m1-before-p3bs8o5c\\tests\\test_status.py:48: AssertionError"
+}

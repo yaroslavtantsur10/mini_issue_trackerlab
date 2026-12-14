@@ -1,0 +1,8 @@
+﻿джерело,версія,твердження,статус,доказ
+AI,84b6f466222c53874ac10c8e8943ed706fea7bd1,CLOSED помилково дозволяє OPEN; T10 має виявити дефект,підтверджено,M1 T0/T1 2 failed; контроль 200/OPEN; fix 409/CLOSED; fix-verification/pytest-m1-before.txt
+AI,4a22f12f5cdca683a9d9bd83af60274dda24bc32,Відновлення CLOSED: set() усуває дефект без зміни тесту,підтверджено,fix-verification/fix-m1.patch; pytest-m1-full-t1.txt; control-m1-fixed.json
+AI,44c658341e9f03f5652c62d8fbc9b784a0cecc4f,Передчасний commit пріоритету порушує атомарність при 422,підтверджено,control-M2.json: medium/1 → high/1; T1 2 failed
+AI,ae5237b04abb7bf5d10788d3d8a7b7c341074bb6,Інтерполяція title порушує SQL для O'Brien; T0 імовірно пропустить,підтверджено,control-M3.json: 500; T0 400 passed; T1 1 failed
+AI,683596072adef469da929f3450ce38aa1cc46881,Відновлене зв'язування title зберігає допустимий апостроф,підтверджено,fix-verification/fix-m3.patch; pytest-m3-full-t1.txt; control-m3-fixed.json
+Bandit,ae5237b04abb7bf5d10788d3d8a7b7c341074bb6,B608: SQL сформовано з інтерполяцією title; потенційний CWE-89,підтверджено,"bandit-m3.json, app/database.py:107, MEDIUM/MEDIUM; огляд diff, контроль 500"
+Bandit (межа висновку),ae5237b04abb7bf5d10788d3d8a7b7c341074bb6,Практична експлуатація SQL-ін'єкції,не перевірено,Експлуатаційних запитів не виконували; B608 сам по собі цього не доводить.

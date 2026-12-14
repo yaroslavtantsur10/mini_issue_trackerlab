@@ -1,0 +1,16 @@
+{
+  "code_commit": "44c658341e9f03f5652c62d8fbc9b784a0cecc4f",
+  "app_tree": "576183aa3ebc59910489a03a2d5d0f0701e86ac8",
+  "tests_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "tests_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "files": {
+    "tests/conftest.py": "5afb9f2d1c5b8d268bc5dbca0383d53b1dffd8bf",
+    "tests/test_comments.py": "8cc2a86b0dcd78ffc3930c187225c4692f4cd29b",
+    "tests/test_issues.py": "f3bd90ed03a28dd1a8530b75b42a1131199fa6fc",
+    "tests/test_lr3_additional.py": "2f0c01cb601532f463fd3bb487ff4f8c34f6d1c0",
+    "tests/test_lr3_ai.py": "2c60c657d4f16c1b74b28970b03ba2c8183de53c",
+    "tests/test_persistence.py": "67a2884fff663990a57c7e2c525fc6e711f282df",
+    "tests/test_status.py": "502644e0c62341cdbba8b7061075e312e22a6229",
+    "tests/test_system.py": "424ba3cc6721c0475a8b05beb424fe43915db482"
+  }
+}

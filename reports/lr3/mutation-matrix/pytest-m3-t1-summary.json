@@ -1,0 +1,21 @@
+{
+  "mutation": "M3",
+  "suite": "T1",
+  "code_commit": "ae5237b04abb7bf5d10788d3d8a7b7c341074bb6",
+  "app_tree": "2f93bc6c018645d838d6f3f8043e90ef46e666a5",
+  "tests_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "tests_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "expected_collected": 407,
+  "collected": 407,
+  "passed": 406,
+  "failed": 1,
+  "noncall_errors": 0,
+  "collection_errors": 0,
+  "skipped_or_xfail_reports": 0,
+  "exit_code": 1,
+  "time_seconds": 29.535,
+  "outcome": "DETECTED",
+  "failed_nodeids": "tests/test_lr3_ai.py::test_lr3_title_roundtrip_and_persistence[apostrophe-title]",
+  "matched_oracles": "tests/test_lr3_ai.py::test_lr3_title_roundtrip_and_persistence[apostrophe-title]",
+  "log": "pytest-m3-t1.log"
+}

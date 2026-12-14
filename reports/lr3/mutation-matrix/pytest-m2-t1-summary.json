@@ -1,0 +1,21 @@
+{
+  "mutation": "M2",
+  "suite": "T1",
+  "code_commit": "44c658341e9f03f5652c62d8fbc9b784a0cecc4f",
+  "app_tree": "576183aa3ebc59910489a03a2d5d0f0701e86ac8",
+  "tests_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "tests_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "expected_collected": 407,
+  "collected": 407,
+  "passed": 405,
+  "failed": 2,
+  "noncall_errors": 0,
+  "collection_errors": 0,
+  "skipped_or_xfail_reports": 0,
+  "exit_code": 1,
+  "time_seconds": 38.497,
+  "outcome": "DETECTED",
+  "failed_nodeids": "tests/test_lr3_ai.py::test_lr3_invalid_assignee_patch_is_atomic[OPEN] | tests/test_lr3_ai.py::test_lr3_invalid_assignee_patch_is_atomic[IN_PROGRESS]",
+  "matched_oracles": "tests/test_lr3_ai.py::test_lr3_invalid_assignee_patch_is_atomic[OPEN] | tests/test_lr3_ai.py::test_lr3_invalid_assignee_patch_is_atomic[IN_PROGRESS]",
+  "log": "pytest-m2-t1.log"
+}

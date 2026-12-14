@@ -1,0 +1,21 @@
+{
+  "mutation": "M1",
+  "suite": "T1",
+  "code_commit": "84b6f466222c53874ac10c8e8943ed706fea7bd1",
+  "app_tree": "42cb628fbced504b61b90893825ea577330fb595",
+  "tests_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "tests_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "expected_collected": 407,
+  "collected": 407,
+  "passed": 405,
+  "failed": 2,
+  "noncall_errors": 0,
+  "collection_errors": 0,
+  "skipped_or_xfail_reports": 0,
+  "exit_code": 1,
+  "time_seconds": 30.27,
+  "outcome": "DETECTED",
+  "failed_nodeids": "tests/test_persistence.py::test_forbidden_transition_preserves_data | tests/test_status.py::test_status_closed_reverse_rejected[OPEN]",
+  "matched_oracles": "tests/test_status.py::test_status_closed_reverse_rejected[OPEN]",
+  "log": "pytest-m1-t1.log"
+}

@@ -1,0 +1,107 @@
+tests/test_lr3_ai.py::test_lr3_invalid_assignee_patch_is_atomic[OPEN] [call]
+db_path = WindowsPath('C:/Users/yarik/AppData/Local/Temp/lr3-m2-t1-ks01m5qm/db-tmp/test_lr3_invalid_assignee_patc0/test.db')
+status = 'OPEN'
+
+    @pytest.mark.parametrize(
+        "status",
+        ["OPEN", "IN_PROGRESS"],
+    )
+    def test_lr3_invalid_assignee_patch_is_atomic(
+        db_path,
+        status,
+    ):
+        with TestClient(create_app(db_path)) as client:
+            before = _prepare_assigned_issue(client, status)
+            issue_id = before["id"]
+            path = f"/issues/{issue_id}"
+    
+            assert before["priority"] == "medium"
+            assert before["assignee_id"] == 1
+    
+            users = client.get("/users")
+    
+            assert users.status_code == 200
+    
+            user_ids = {
+                user["id"] for user in users.json()
+            }
+    
+            assert 1 in user_ids
+            assert 999 not in user_ids
+    
+            response = client.patch(
+                path,
+                json={
+                    "priority": "high",
+                    "assignee_id": 999,
+                },
+            )
+    
+            assert response.status_code == 422
+            assert response.json()["error"]["code"] == (
+                "VALIDATION_ERROR"
+            )
+    
+            after = _get_issue(client, issue_id)
+    
+>           assert after["priority"] == "medium"
+E           AssertionError: assert 'high' == 'medium'
+E             
+E             - medium
+E             + high
+
+..\..\AppData\Local\Temp\lr3-m2-t1-ks01m5qm\tests\test_lr3_ai.py:115: AssertionError
+
+tests/test_lr3_ai.py::test_lr3_invalid_assignee_patch_is_atomic[IN_PROGRESS] [call]
+db_path = WindowsPath('C:/Users/yarik/AppData/Local/Temp/lr3-m2-t1-ks01m5qm/db-tmp/test_lr3_invalid_assignee_patc1/test.db')
+status = 'IN_PROGRESS'
+
+    @pytest.mark.parametrize(
+        "status",
+        ["OPEN", "IN_PROGRESS"],
+    )
+    def test_lr3_invalid_assignee_patch_is_atomic(
+        db_path,
+        status,
+    ):
+        with TestClient(create_app(db_path)) as client:
+            before = _prepare_assigned_issue(client, status)
+            issue_id = before["id"]
+            path = f"/issues/{issue_id}"
+    
+            assert before["priority"] == "medium"
+            assert before["assignee_id"] == 1
+    
+            users = client.get("/users")
+    
+            assert users.status_code == 200
+    
+            user_ids = {
+                user["id"] for user in users.json()
+            }
+    
+            assert 1 in user_ids
+            assert 999 not in user_ids
+    
+            response = client.patch(
+                path,
+                json={
+                    "priority": "high",
+                    "assignee_id": 999,
+                },
+            )
+    
+            assert response.status_code == 422
+            assert response.json()["error"]["code"] == (
+                "VALIDATION_ERROR"
+            )
+    
+            after = _get_issue(client, issue_id)
+    
+>           assert after["priority"] == "medium"
+E           AssertionError: assert 'high' == 'medium'
+E             
+E             - medium
+E             + high
+
+..\..\AppData\Local\Temp\lr3-m2-t1-ks01m5qm\tests\test_lr3_ai.py:115: AssertionError

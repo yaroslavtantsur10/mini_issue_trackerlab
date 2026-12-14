@@ -1,0 +1,9 @@
+{
+  "path_flags": [],
+  "candidate_findings": [],
+  "text_objects_scanned": 245,
+  "binary_objects_not_text_scanned": 10,
+  "large_files_skipped": 0,
+  "working_candidate_files": 155,
+  "scope": "All reachable refs, tracked files and unignored reports/lr3; heuristic only; no raw matched values logged."
+}

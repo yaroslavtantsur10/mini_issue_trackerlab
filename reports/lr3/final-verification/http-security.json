@@ -1,0 +1,282 @@
+{
+  "commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "test_database": "unique TemporaryDirectory/control.db",
+  "checks": [
+    {
+      "check": "apostrophe-roundtrip",
+      "passed": true,
+      "post_status": 201,
+      "get_status": 200,
+      "title": "O'Brien"
+    },
+    {
+      "check": "overlong-title",
+      "passed": true,
+      "status": 422,
+      "before": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "after": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "expected_status": 422,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Некоректні вхідні дані",
+          "details": [
+            {
+              "location": "body",
+              "field": "title",
+              "message": "Після обрізання потрібно 3–120 символів"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check": "overlong-description",
+      "passed": true,
+      "status": 422,
+      "before": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "after": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "expected_status": 422,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Некоректні вхідні дані",
+          "details": [
+            {
+              "location": "body",
+              "field": "description",
+              "message": "Перевищено допустиму довжину"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check": "unknown-field",
+      "passed": true,
+      "status": 422,
+      "before": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "after": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "expected_status": 422,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Некоректні вхідні дані",
+          "details": [
+            {
+              "location": "body",
+              "field": "unexpected",
+              "message": "Поле не дозволено"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check": "invalid-enum",
+      "passed": true,
+      "status": 422,
+      "before": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "after": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "expected_status": 422,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Некоректні вхідні дані",
+          "details": [
+            {
+              "location": "body",
+              "field": "priority",
+              "message": "Недопустиме значення"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check": "invalid-assignee-atomic",
+      "passed": true,
+      "status": 422,
+      "before": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "after": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "expected_status": 422,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Некоректні вхідні дані",
+          "details": [
+            {
+              "location": "body",
+              "field": "assignee_id",
+              "message": "Некоректне значення"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check": "invalid-null",
+      "passed": true,
+      "status": 422,
+      "before": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "after": {
+        "id": 1,
+        "title": "O'Brien",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": 1,
+        "created_at": "2026-12-14T16:55:18.051721Z"
+      },
+      "expected_status": 422,
+      "response": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Некоректні вхідні дані",
+          "details": [
+            {
+              "location": "body",
+              "field": "title",
+              "message": "Очікується рядок"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check": "invalid-post-preserves-list",
+      "passed": true,
+      "status": 422,
+      "after": [
+        {
+          "id": 1,
+          "title": "O'Brien",
+          "description": "",
+          "status": "OPEN",
+          "priority": "medium",
+          "assignee_id": 1,
+          "created_at": "2026-12-14T16:55:18.051721Z"
+        }
+      ]
+    },
+    {
+      "check": "author-id-1-without-auth",
+      "passed": true,
+      "status": 201,
+      "returned_author": 1
+    },
+    {
+      "check": "author-id-2-without-auth",
+      "passed": true,
+      "status": 201,
+      "returned_author": 2
+    },
+    {
+      "check": "invalid-author-preserves-comments",
+      "passed": true,
+      "status": 422
+    },
+    {
+      "check": "no-traceback-or-private-sql",
+      "passed": true,
+      "status": 500,
+      "response": {
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Внутрішня помилка сервера",
+          "details": []
+        }
+      }
+    }
+  ],
+  "all_checks_passed": true,
+  "trust_boundary": "Valid author_id identifies a selected directory entry, not an authenticated identity; no authorization."
+}

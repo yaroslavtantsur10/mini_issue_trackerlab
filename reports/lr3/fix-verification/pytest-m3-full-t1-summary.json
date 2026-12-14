@@ -1,0 +1,20 @@
+{
+  "mutation": "M3",
+  "phase": "full-t1",
+  "code_commit": "683596072adef469da929f3450ce38aa1cc46881",
+  "app_tree": "4fee21dfd5989422321c80eb628ab3ef26613e92",
+  "tests_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "tests_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "selection": "full T1",
+  "collected": 407,
+  "passed": 407,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "time_seconds": 43.996,
+  "expected": "PASS",
+  "verified": true,
+  "failed_testcases": [],
+  "failure_text": ""
+}

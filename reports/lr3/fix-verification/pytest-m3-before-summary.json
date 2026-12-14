@@ -1,0 +1,26 @@
+{
+  "mutation": "M3",
+  "phase": "before",
+  "code_commit": "ae5237b04abb7bf5d10788d3d8a7b7c341074bb6",
+  "app_tree": "2f93bc6c018645d838d6f3f8043e90ef46e666a5",
+  "tests_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "tests_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "selection": "tests/test_lr3_ai.py::test_lr3_title_roundtrip_and_persistence[apostrophe-title]",
+  "collected": 1,
+  "passed": 0,
+  "failed": 1,
+  "errors": 0,
+  "skipped": 0,
+  "exit_code": 1,
+  "time_seconds": 0.809,
+  "expected": "FAIL",
+  "verified": true,
+  "failed_testcases": [
+    {
+      "classname": "tests.test_lr3_ai",
+      "name": "test_lr3_title_roundtrip_and_persistence[apostrophe-title]",
+      "time": "0.054"
+    }
+  ],
+  "failure_text": "db_path = WindowsPath('C:/Users/yarik/AppData/Local/Temp/lr3-m3-before-c1j4pb7q/db-tmp/test_lr3_title_roundtrip_and_p0/test.db')\ntitle = \"O'Brien\"\n\n    @pytest.mark.parametrize(\n        \"title\",\n        [\"Save button\", \"O'Brien\"],\n        ids=[\"ordinary-title\", \"apostrophe-title\"],\n    )\n    def test_lr3_title_roundtrip_and_persistence(\n        db_path,\n        title,\n    ):\n        with TestClient(create_app(db_path)) as client:\n>           created = _create_issue(\n                client,\n                title=title,\n            )\n\n..\\..\\AppData\\Local\\Temp\\lr3-m3-before-c1j4pb7q\\tests\\test_lr3_ai.py:147: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nclient = <starlette.testclient.TestClient object at 0x00000286BB5C3FD0>\nfields = {'title': \"O'Brien\"}\n\n    def _create_issue(client, **fields):\n        response = client.post(\"/issues\", json=fields)\n    \n>       assert response.status_code == 201\nE       assert 500 == 201\nE        +  where 500 = <Response [500 Internal Server Error]>.status_code\n\n..\\..\\AppData\\Local\\Temp\\lr3-m3-before-c1j4pb7q\\tests\\test_lr3_ai.py:10: AssertionError"
+}

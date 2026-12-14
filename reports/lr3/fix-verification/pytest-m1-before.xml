@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.188" timestamp="2026-12-14T16:39:33.568342+00:00" hostname="DESKTOP-EHV18D2"><testcase classname="tests.test_status" name="test_status_closed_reverse_rejected[OPEN]" time="0.086"><failure message="assert 200 == 409&#10; +  where 200 = &lt;Response [200 OK]&gt;.status_code">status_client = &lt;starlette.testclient.TestClient object at 0x0000026506923F50&gt;
+target = 'OPEN'
+
+    @pytest.mark.parametrize(
+        "target",
+        ["OPEN", "IN_PROGRESS"],
+    )
+    def test_status_closed_reverse_rejected(
+        status_client,
+        target,
+    ):
+        issue = create_issue_for_status(
+            status_client,
+            "CLOSED",
+        )
+    
+&gt;       assert_rejected_transition(
+            status_client,
+            issue,
+            target,
+        )
+
+..\..\AppData\Local\Temp\lr3-m1-before-p3bs8o5c\tests\test_status.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = &lt;starlette.testclient.TestClient object at 0x0000026506923F50&gt;
+before = {'id': 1, 'title': 'Status test issue', 'description': 'Original description', 'status': 'CLOSED', ...}
+target = 'OPEN'
+
+    def assert_rejected_transition(client, before, target):
+        response = client.patch(
+            f"/issues/{before['id']}/status",
+            json={"status": target},
+        )
+    
+&gt;       assert_status_error(
+            response,
+            409,
+            "INVALID_STATUS_TRANSITION",
+        )
+
+..\..\AppData\Local\Temp\lr3-m1-before-p3bs8o5c\tests\test_status.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+response = &lt;Response [200 OK]&gt;, status_code = 409
+error_code = 'INVALID_STATUS_TRANSITION'
+
+    def assert_status_error(response, status_code, error_code):
+&gt;       assert response.status_code == status_code
+E       assert 200 == 409
+E        +  where 200 = &lt;Response [200 OK]&gt;.status_code
+
+..\..\AppData\Local\Temp\lr3-m1-before-p3bs8o5c\tests\test_status.py:48: AssertionError</failure></testcase></testsuite></testsuites>

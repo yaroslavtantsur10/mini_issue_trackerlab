@@ -1,0 +1,6 @@
+Mutation | T0 | T1
+M1 | DETECTED | DETECTED
+M2 | SURVIVED | DETECTED
+M3 | SURVIVED | DETECTED
+T0: 1/3 confirmed; score=33.33%
+T1: 3/3 confirmed; score=100.00%

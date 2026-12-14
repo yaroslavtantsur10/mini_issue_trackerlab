@@ -1,0 +1,21 @@
+{
+  "mutation": "M2",
+  "suite": "T0",
+  "code_commit": "44c658341e9f03f5652c62d8fbc9b784a0cecc4f",
+  "app_tree": "576183aa3ebc59910489a03a2d5d0f0701e86ac8",
+  "tests_commit": "2ec7434f5261057696cb43ff1b19cbba6c269253",
+  "tests_tree": "8e47ab792833b589dbd10c72c736e2d9d9cacc6b",
+  "expected_collected": 400,
+  "collected": 400,
+  "passed": 400,
+  "failed": 0,
+  "noncall_errors": 0,
+  "collection_errors": 0,
+  "skipped_or_xfail_reports": 0,
+  "exit_code": 0,
+  "time_seconds": 28.177,
+  "outcome": "SURVIVED",
+  "failed_nodeids": "",
+  "matched_oracles": "",
+  "log": "pytest-m2-t0.log"
+}

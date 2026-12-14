@@ -1,0 +1,72 @@
+{
+  "mutation": "M1",
+  "version": "M1-fixed",
+  "commit": "4a22f12f5cdca683a9d9bd83af60274dda24bc32",
+  "events": [
+    {
+      "method": "POST",
+      "path": "/issues",
+      "request": {
+        "title": "Status control"
+      },
+      "status": 201,
+      "response": {
+        "id": 1,
+        "title": "Status control",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:40:09.693877Z"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/issues/1/status",
+      "request": {
+        "status": "CLOSED"
+      },
+      "status": 200,
+      "response": {
+        "id": 1,
+        "title": "Status control",
+        "description": "",
+        "status": "CLOSED",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:40:09.693877Z"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/issues/1/status",
+      "request": {
+        "status": "OPEN"
+      },
+      "status": 409,
+      "response": {
+        "error": {
+          "code": "INVALID_STATUS_TRANSITION",
+          "message": "\u041f\u0435\u0440\u0435\u0445\u0456\u0434 CLOSED -> OPEN \u0437\u0430\u0431\u043e\u0440\u043e\u043d\u0435\u043d\u043e",
+          "details": []
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/issues/1",
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": 1,
+        "title": "Status control",
+        "description": "",
+        "status": "CLOSED",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:40:09.693877Z"
+      }
+    }
+  ],
+  "result": "PASS"
+}

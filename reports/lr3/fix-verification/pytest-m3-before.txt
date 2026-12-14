@@ -1,0 +1,48 @@
+Command: C:\Users\yarik\mini_issue_trackerlab\.venv\Scripts\python.exe -m pytest -q -ra --tb=long --color=no --maxfail=0 -p no:cacheprovider -o addopts= --rootdir=C:\Users\yarik\AppData\Local\Temp\lr3-m3-before-c1j4pb7q --basetemp=C:\Users\yarik\AppData\Local\Temp\lr3-m3-before-c1j4pb7q\db-tmp --junitxml=C:\Users\yarik\mini_issue_trackerlab\reports\lr3\fix-verification\pytest-m3-before.xml C:\Users\yarik\AppData\Local\Temp\lr3-m3-before-c1j4pb7q\tests\test_lr3_ai.py::test_lr3_title_roundtrip_and_persistence[apostrophe-title]
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_lr3_title_roundtrip_and_persistence[apostrophe-title] __________
+
+db_path = WindowsPath('C:/Users/yarik/AppData/Local/Temp/lr3-m3-before-c1j4pb7q/db-tmp/test_lr3_title_roundtrip_and_p0/test.db')
+title = "O'Brien"
+
+    @pytest.mark.parametrize(
+        "title",
+        ["Save button", "O'Brien"],
+        ids=["ordinary-title", "apostrophe-title"],
+    )
+    def test_lr3_title_roundtrip_and_persistence(
+        db_path,
+        title,
+    ):
+        with TestClient(create_app(db_path)) as client:
+>           created = _create_issue(
+                client,
+                title=title,
+            )
+
+..\..\AppData\Local\Temp\lr3-m3-before-c1j4pb7q\tests\test_lr3_ai.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x00000286BB5C3FD0>
+fields = {'title': "O'Brien"}
+
+    def _create_issue(client, **fields):
+        response = client.post("/issues", json=fields)
+    
+>       assert response.status_code == 201
+E       assert 500 == 201
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+..\..\AppData\Local\Temp\lr3-m3-before-c1j4pb7q\tests\test_lr3_ai.py:10: AssertionError
+============================== warnings summary ===============================
+..\..\mini_issue_trackerlab\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\yarik\mini_issue_trackerlab\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED ..\..\AppData\Local\Temp\lr3-m3-before-c1j4pb7q\tests\test_lr3_ai.py::test_lr3_title_roundtrip_and_persistence[apostrophe-title]
+1 failed, 1 warning in 0.15s
+
+exit_code=1; elapsed_seconds=0.809

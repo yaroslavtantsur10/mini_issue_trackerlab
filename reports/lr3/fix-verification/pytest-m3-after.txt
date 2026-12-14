@@ -1,0 +1,11 @@
+Command: C:\Users\yarik\mini_issue_trackerlab\.venv\Scripts\python.exe -m pytest -q -ra --tb=long --color=no --maxfail=0 -p no:cacheprovider -o addopts= --rootdir=C:\Users\yarik\AppData\Local\Temp\lr3-m3-after-eqq2ciik --basetemp=C:\Users\yarik\AppData\Local\Temp\lr3-m3-after-eqq2ciik\db-tmp --junitxml=C:\Users\yarik\mini_issue_trackerlab\reports\lr3\fix-verification\pytest-m3-after.xml C:\Users\yarik\AppData\Local\Temp\lr3-m3-after-eqq2ciik\tests\test_lr3_ai.py::test_lr3_title_roundtrip_and_persistence[apostrophe-title]
+.                                                                        [100%]
+============================== warnings summary ===============================
+..\..\mini_issue_trackerlab\.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\yarik\mini_issue_trackerlab\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 0.12s
+
+exit_code=0; elapsed_seconds=0.77

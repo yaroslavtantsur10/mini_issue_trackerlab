@@ -1,0 +1,81 @@
+{
+  "card": "M3",
+  "version": "M3",
+  "commit": "ae5237b04abb7bf5d10788d3d8a7b7c341074bb6",
+  "events": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "request": null,
+      "status": 200,
+      "response": {
+        "status": "ok"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/issues",
+      "request": {
+        "title": "Save button"
+      },
+      "status": 201,
+      "response": {
+        "id": 1,
+        "title": "Save button",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:13.978645Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/issues/1",
+      "request": null,
+      "status": 200,
+      "response": {
+        "id": 1,
+        "title": "Save button",
+        "description": "",
+        "status": "OPEN",
+        "priority": "medium",
+        "assignee_id": null,
+        "created_at": "2026-12-14T16:16:13.978645Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/issues",
+      "request": {
+        "title": "O'Brien"
+      },
+      "status": 500,
+      "response": {
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "\u0412\u043d\u0443\u0442\u0440\u0456\u0448\u043d\u044f \u043f\u043e\u043c\u0438\u043b\u043a\u0430 \u0441\u0435\u0440\u0432\u0435\u0440\u0430",
+          "details": []
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/issues",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id": 1,
+          "title": "Save button",
+          "description": "",
+          "status": "OPEN",
+          "priority": "medium",
+          "assignee_id": null,
+          "created_at": "2026-12-14T16:16:13.978645Z"
+        }
+      ]
+    }
+  ],
+  "result": "PASS"
+}

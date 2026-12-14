@@ -1,0 +1,16 @@
+{
+  "T0": {
+    "detected": 1,
+    "survived": 2,
+    "valid_mutations": 3,
+    "unresolved": 0,
+    "mutation_score_percent": 33.33
+  },
+  "T1": {
+    "detected": 3,
+    "survived": 0,
+    "valid_mutations": 3,
+    "unresolved": 0,
+    "mutation_score_percent": 100.0
+  }
+}

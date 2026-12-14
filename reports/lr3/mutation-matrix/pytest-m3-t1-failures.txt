@@ -1,0 +1,33 @@
+tests/test_lr3_ai.py::test_lr3_title_roundtrip_and_persistence[apostrophe-title] [call]
+db_path = WindowsPath('C:/Users/yarik/AppData/Local/Temp/lr3-m3-t1-ejfl2qn2/db-tmp/test_lr3_title_roundtrip_and_p1/test.db')
+title = "O'Brien"
+
+    @pytest.mark.parametrize(
+        "title",
+        ["Save button", "O'Brien"],
+        ids=["ordinary-title", "apostrophe-title"],
+    )
+    def test_lr3_title_roundtrip_and_persistence(
+        db_path,
+        title,
+    ):
+        with TestClient(create_app(db_path)) as client:
+>           created = _create_issue(
+                client,
+                title=title,
+            )
+
+..\..\AppData\Local\Temp\lr3-m3-t1-ejfl2qn2\tests\test_lr3_ai.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x0000021F12050B90>
+fields = {'title': "O'Brien"}
+
+    def _create_issue(client, **fields):
+        response = client.post("/issues", json=fields)
+    
+>       assert response.status_code == 201
+E       assert 500 == 201
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+..\..\AppData\Local\Temp\lr3-m3-t1-ejfl2qn2\tests\test_lr3_ai.py:10: AssertionError

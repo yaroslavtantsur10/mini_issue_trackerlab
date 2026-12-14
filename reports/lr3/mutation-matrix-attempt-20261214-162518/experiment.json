@@ -1,0 +1,33 @@
+{
+  "R0": "2ec7434f5261057696cb43ff1b19cbba6c269253",
+  "T0_commit": "2ec7434f5261057696cb43ff1b19cbba6c269253",
+  "T0_tree": "8e47ab792833b589dbd10c72c736e2d9d9cacc6b",
+  "T1_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "T1_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "mutations": {
+    "M1": [
+      "84b6f466222c53874ac10c8e8943ed706fea7bd1",
+      "lab03-m1"
+    ],
+    "M2": [
+      "44c658341e9f03f5652c62d8fbc9b784a0cecc4f",
+      "lab03-m2"
+    ],
+    "M3": [
+      "ae5237b04abb7bf5d10788d3d8a7b7c341074bb6",
+      "lab03-m3"
+    ]
+  },
+  "expected_counts": {
+    "T0": 400,
+    "T1": 407
+  },
+  "baseline": "User confirmed all 400/407 cases pass on frozen R0",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "python_executable": "C:\\Users\\yarik\\mini_issue_trackerlab\\.venv\\Scripts\\python.exe",
+  "worktrees": {
+    "M1": "C:\\Users\\yarik\\mini_issue_trackerlab-lr3-worktrees\\M1",
+    "M2": "C:\\Users\\yarik\\mini_issue_trackerlab-lr3-worktrees\\M2",
+    "M3": "C:\\Users\\yarik\\mini_issue_trackerlab-lr3-worktrees\\M3"
+  }
+}

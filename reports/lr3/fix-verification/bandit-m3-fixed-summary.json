@@ -1,0 +1,11 @@
+{
+  "code_commit": "683596072adef469da929f3450ce38aa1cc46881",
+  "bandit_version": "1.9.4",
+  "parameters": "-r app -f json",
+  "report": "bandit-m3-fixed.json",
+  "exit_code": 0,
+  "time_seconds": 0.242,
+  "findings": 0,
+  "errors": [],
+  "rules": []
+}

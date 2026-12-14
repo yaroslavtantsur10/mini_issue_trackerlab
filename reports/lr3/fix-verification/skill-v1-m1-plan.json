@@ -1,0 +1,30 @@
+{
+  "mode": "chat, student applies reviewed patch and runs local checks",
+  "skill": "tracker-slice v1",
+  "source_commit": "2ec7434f5261057696cb43ff1b19cbba6c269253",
+  "slice": "B",
+  "skill_blob": "9eac967fe0950c68fae038d35e265628c92e2d4b",
+  "slices_blob": "396dda884607d90ab762a35ba5f1781aa18fbc25",
+  "requirements": [
+    "FR-04",
+    "US-04",
+    "AC-04-06",
+    "AC-07-04",
+    "BR-06",
+    "T10"
+  ],
+  "allowed_changes": [
+    "app/services.py"
+  ],
+  "frozen_test": "tests/test_status.py::test_status_closed_reverse_rejected[OPEN]",
+  "tests_commit": "7ba78e5eeea436264f4d9b219b56fd4c16ec75b7",
+  "tests_tree": "625ab8ca1cfff771641945589ffefc8553fe07e1",
+  "student_hypothesis": "AI-assisted hypothesis: wrong allowed transitions from CLOSED",
+  "approval": "Student confirmed APPLY at interactive PowerShell prompt",
+  "plan": [
+    "reproduce frozen target failure",
+    "restore CLOSED: set() in derived branch",
+    "review one-file diff",
+    "run frozen target, full T1, repeat target and Ruff"
+  ]
+}
