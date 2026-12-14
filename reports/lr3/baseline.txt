@@ -1,0 +1,18 @@
+﻿Laboratory work 03
+Student: Tantsur Yaroslav
+Group: PZPI-23-8
+Project: Mini Issue Tracker
+Mode: Individual, open experiment
+Integration branch: lab03-testing
+R0 commit: 2ec7434f5261057696cb43ff1b19cbba6c269253
+T0 commit: 2ec7434f5261057696cb43ff1b19cbba6c269253
+T0 tests tree: 8e47ab792833b589dbd10c72c736e2d9d9cacc6b
+Date: 2026-12-14 15:52:22
+Python 3.11.9
+SQLite: 3.45.1
+T0 pytest exit code: 0
+T0 full run time: 37.765 seconds
+Bandit R0 exit code: 0
+Bandit R0 findings: 0
+T0 line coverage: 374/385 = 97.14%
+T0 branch coverage: 78/88 = 88.64%

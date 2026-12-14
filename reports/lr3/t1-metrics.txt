@@ -1,0 +1,10 @@
+﻿T1 collected: 407
+T1 passed: 407
+T1 pytest exit code: 0
+T1 full run time: 35.816 seconds
+T1 line coverage: 374/385 = 97.14%
+T1 branch coverage: 78/88 = 88.64%
+T1 Ruff: PASS
+AI proposal: 6 accepted, 0 modified, 0 rejected
+Additional scenario: AI-assisted
+Original AI response restored after test execution
