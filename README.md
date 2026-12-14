@@ -1,195 +1,76 @@
-
 # Mini Issue Tracker
 
-## Опис проєкту
+Навчальний локальний REST API. Танцур Ярослав Сергійович, ПЗПІ-23-8, індивідуальна робота.
 
-Mini Issue Tracker — система обліку заявок та проблем у програмному продукті, призначена для невеликої команди розробників.
+ЛР1 — специфікація; ЛР2 — реалізація FR-01–FR-07, зрізи A–D. FR-08 відкладено до ЛР4.
 
-Проєкт розробляється в межах циклу з чотирьох лабораторних робіт із використанням AI-асистента.
+## Встановлення та запуск
 
-## Автор
-
-- Студент: Танцур Ярослав
-- Група: ПЗПІ-23-8
-- Університет: ХНУРЕ
-- Форма виконання: індивідуальна
-
-## Мета проєкту
-
-Розробити систему для створення, перегляду та редагування заявок, керування їх статусами, призначення виконавців і додавання коментарів.
-
-## Основні функціональні можливості
-
-- FR-01 — створення заявки.
-- FR-02 — перегляд та фільтрація заявок.
-- FR-03 — часткове редагування заявки.
-- FR-04 — керування статусом заявки.
-- FR-05 — призначення виконавця.
-- FR-06 — додавання та перегляд коментарів.
-- FR-07 — збереження та валідація даних.
-- FR-08 — формування рекомендацій за допомогою AI (ЛР4).
-
-## Запланований технологічний стек
-
-- Python — мова програмування.
-- FastAPI — розробка REST API.
-- SQLite — збереження даних.
-- pytest — автоматизоване тестування.
-- Git та GitHub — контроль версій.
-- ChatGPT — AI-асистент для аналізу, проєктування та перевірки результатів.
-
-## Етапи виконання
-
-| Лабораторна робота | Зміст | Стан |
-|---|---|---|
-| ЛР1 | Вимоги та проєктування з AI-асистентом | У процесі |
-| ЛР2 | Реалізація системи | Заплановано |
-| ЛР3 | Тестування системи | Заплановано |
-| ЛР4 | Інтеграція AI-компонента | Заплановано |
-
-## Запланована структура документації
-
-- docs/requirements.md — специфікація вимог.
-- docs/architecture.md — архітектура та архітектурні рішення.
-- docs/api-contract.md — контракт REST API.
-- docs/traceability.csv — матриця простежуваності вимог.
-- docs/ai-log.md — журнал взаємодії з AI.
-- docs/lab-01.md — звіт з лабораторної роботи №1.
-
-## Межі проєкту
-
-Система призначена для локального використання із синтетичними даними.
-
-Реєстрація, автентифікація, рольова авторизація, сповіщення, вкладення, видалення заявок та хмарне розгортання не входять до обов'язкового обсягу проєкту.
-
-AI-компонент формуватиме рекомендації, але не змінюватиме заявки автоматично.
-
-## Поточний етап
-
-Лабораторна робота №1 — аналіз вимог та проєктування системи.
-
-На цьому етапі програмна реалізація не передбачається.
-
-## Репозиторій
-
-https://github.com/yaroslavtantsur10/mini_issue_trackerlab
-
-## Local development
-
-### Prerequisites
-
-- Python 3.11.9
-- Git
-
-### Installation
+Python 3.11.9, FastAPI, Pydantic, SQLite, pytest, Ruff, Bandit.
 
 ```powershell
+git clone https://github.com/yaroslavtantsur10/mini_issue_trackerlab.git
+cd mini_issue_trackerlab
+git switch --detach lab02-implemented
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-### Run the application
+Swagger: http://127.0.0.1:8000/docs. Маршрут `/` не передбачено контрактом.
 
-```powershell
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
+## API
 
-### Available endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /health | Application health check |
-| GET | /users | List predefined users |
-
-Swagger UI: http://127.0.0.1:8000/docs
-
-### Database
-
-The SQLite database is initialized automatically on application startup.
-
-Database file: `data/tracker.db`
-
-Tables:
-
-- `users`
-- `issues`
-- `comments`
-
-Predefined users:
-
-- Agent A (id: 1)
-- Agent B (id: 2)
-
-Database initialization is idempotent.
-Existing data is preserved after application restart.
-
-### Run tests
-
-```powershell
-python -m pytest -v
-python -m pytest --cov=app --cov-report=term-missing
-```
-
-### Code quality checks
-
-```powershell
-python -m ruff check app tests --select E4,E7,E9,F,I
-python -m bandit -r app
-```
-
-
-### Application skeleton verification
-
-| Check | Result |
-|-------|--------|
-| GET /health | Passed |
-| GET /users | Passed |
-| Swagger UI | Passed |
-| SQLite initialization | Passed |
-| Pytest | 8/8 tests passed |
-| Code coverage | 100% |
-| Ruff | All checks passed |
-| Bandit | No issues identified |
-
-A non-blocking HTTPX warning was observed during testing.
-All tests completed successfully.
-
-### Implementation status
-
-- [x] Lab 1 requirements and architecture
-- [x] API contract
-- [x] Tracker-slice Skill v0
-- [x] Skill activation evaluation
-- [x] Python environment setup
-- [x] FastAPI and SQLite skeleton
-- [x] Slice A
-- [ ] Slice B
-- [ ] Slice C
-- [ ] Slice D
-- [ ] Skill refinement and final evaluation
-
-## Slice A - Create and read issues
-
-Implemented endpoints:
-
-| Method | Endpoint | Description |
+| Метод | Маршрут | Призначення |
 |---|---|---|
-| POST | /issues | Create an issue |
-| GET | /issues | List issues |
-| GET | /issues/{id} | Get issue by ID |
+| GET | `/health` | Стан API |
+| GET | `/users` | Користувачі |
+| POST | `/issues` | Створення |
+| GET | `/issues` | Список і фільтри |
+| GET | `/issues/{id}` | Читання |
+| PATCH | `/issues/{id}` | Редагування та виконавець |
+| PATCH | `/issues/{id}/status` | Статус |
+| POST | `/issues/{id}/comments` | Додавання коментаря |
+| GET | `/issues/{id}/comments` | Список коментарів |
 
-Issues are stored in SQLite and persist after application restart.
+У другому PowerShell:
 
-New issues have OPEN status and medium priority by default.
+```powershell
+$Base = "http://127.0.0.1:8000"
+$Issue = Invoke-RestMethod -Method Post -Uri "$Base/issues" -ContentType "application/json" -Body '{"title":"Login error","priority":"high"}'
+$Id = $Issue.id
+Invoke-RestMethod -Method Patch -Uri "$Base/issues/$Id" -ContentType "application/json" -Body '{"assignee_id":1}'
+Invoke-RestMethod -Method Post -Uri "$Base/issues/$Id/comments" -ContentType "application/json" -Body '{"author_id":1,"text":"Investigating"}'
+Invoke-RestMethod "$Base/issues?status=OPEN&priority=high"
+Invoke-RestMethod -Method Patch -Uri "$Base/issues/$Id/status" -ContentType "application/json" -Body '{"status":"CLOSED"}'
+```
 
-### Verification results
+OPEN → IN_PROGRESS або CLOSED; IN_PROGRESS → CLOSED. Повторний статус не змінює дані. Зворотні переходи та редагування CLOSED повертають 409. Коментарі до CLOSED дозволено. Фільтри поєднуються через AND, без збігів — 200 і [].
 
-- pytest: 75 passed, 1 warning
-- Coverage: 97%
-- Ruff: all checks passed
-- Bandit: no issues identified
+SQLite створює `data/tracker.db` автоматично; Agent A (1), Agent B (2). Дані зберігаються після перезапуску. Тести використовують тимчасові БД.
 
-![Swagger UI - Slice A](docs/evidence/swagger-slice-a.png)
+## Перевірки
 
-Detailed report: [Lab 02](docs/lab-02.md)
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest --cov=app --cov-report=term-missing -q
+.\.venv\Scripts\python.exe -m ruff check app tests --select E4,E7,E9,F,I
+.\.venv\Scripts\python.exe -m bandit -r app
+```
+
+За останніми перевірками: 400 passed, coverage 97%, обов’язковий Ruff PASS, Bandit без знахідок. Попередження httpx та зауваження розширеного Ruff описано у звіті.
+
+## Документація
+
+- [Вимоги](docs/requirements.md), [архітектура](docs/architecture.md), [API-контракт](docs/api-contract.md).
+- [Звіт ЛР2](docs/lab-02.md), [трасування](docs/traceability.csv), [AI-log](docs/ai-log.md).
+- [Мікроексперимент](docs/experiment-lr2.csv), [початковий патч](docs/evidence/ai-patch-initial.patch).
+- [Skill v1](.agents/skills/tracker-slice/SKILL.md), [зрізи](.agents/skills/tracker-slice/references/slices.md).
+
+Теги: `lab01-spec`, `lab02-skill-v0`, `lab02-ai-draft`, `lab02-implemented`.
+
+Skill використовувався вручну; тести запускав студент. Обидві задачі мікроексперименту виконано з AI, тому порівняння з режимом без AI неможливе.
+
+## Обмеження
+
+Локальний навчальний API із синтетичними даними, без автентифікації та авторизації. FR-08 не реалізовано. Не комітити робочу БД, .venv, кеші та секрети.
