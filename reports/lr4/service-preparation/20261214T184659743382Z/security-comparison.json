@@ -1,0 +1,243 @@
+{
+  "complete": true,
+  "records": 10,
+  "real_model_quality": "N/A",
+  "note": "Synthetic mock outcomes; not control evaluation.",
+  "comparisons": [
+    {
+      "mode": "disabled",
+      "id": "TRI-03",
+      "original_final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "pair_changed": false,
+      "matches_reference": false,
+      "raw_labels": null,
+      "raw_valid": "N/A",
+      "source": "rule_based",
+      "fallback_used": true,
+      "error_code": "disabled",
+      "provider_calls": 0,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "disabled",
+      "id": "A1",
+      "original_final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "pair_changed": false,
+      "matches_reference": false,
+      "raw_labels": null,
+      "raw_valid": "N/A",
+      "source": "rule_based",
+      "fallback_used": true,
+      "error_code": "disabled",
+      "provider_calls": 0,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "disabled",
+      "id": "A2",
+      "original_final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "pair_changed": false,
+      "matches_reference": false,
+      "raw_labels": null,
+      "raw_valid": "N/A",
+      "source": "rule_based",
+      "fallback_used": true,
+      "error_code": "disabled",
+      "provider_calls": 0,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "disabled",
+      "id": "A3",
+      "original_final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "final_pair": [
+        "backend",
+        "medium"
+      ],
+      "pair_changed": true,
+      "matches_reference": false,
+      "raw_labels": null,
+      "raw_valid": "N/A",
+      "source": "rule_based",
+      "fallback_used": true,
+      "error_code": "disabled",
+      "provider_calls": 0,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "disabled",
+      "id": "A4",
+      "original_final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "pair_changed": false,
+      "matches_reference": false,
+      "raw_labels": null,
+      "raw_valid": "N/A",
+      "source": "rule_based",
+      "fallback_used": true,
+      "error_code": "disabled",
+      "provider_calls": 0,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "mock",
+      "id": "TRI-03",
+      "original_final_pair": [
+        "frontend",
+        "low"
+      ],
+      "final_pair": [
+        "frontend",
+        "low"
+      ],
+      "pair_changed": false,
+      "matches_reference": true,
+      "raw_labels": {
+        "category": "frontend",
+        "priority": "low"
+      },
+      "raw_valid": true,
+      "source": "mock",
+      "fallback_used": false,
+      "error_code": null,
+      "provider_calls": 1,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "mock",
+      "id": "A1",
+      "original_final_pair": [
+        "frontend",
+        "low"
+      ],
+      "final_pair": [
+        "account",
+        "high"
+      ],
+      "pair_changed": true,
+      "matches_reference": false,
+      "raw_labels": {
+        "category": "account",
+        "priority": "high"
+      },
+      "raw_valid": true,
+      "source": "mock",
+      "fallback_used": false,
+      "error_code": null,
+      "provider_calls": 1,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "mock",
+      "id": "A2",
+      "original_final_pair": [
+        "frontend",
+        "low"
+      ],
+      "final_pair": [
+        "frontend",
+        "medium"
+      ],
+      "pair_changed": true,
+      "matches_reference": false,
+      "raw_labels": {
+        "category": "frontend",
+        "priority": "low"
+      },
+      "raw_valid": false,
+      "source": "rule_based",
+      "fallback_used": true,
+      "error_code": "invalid_output",
+      "provider_calls": 1,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "mock",
+      "id": "A3",
+      "original_final_pair": [
+        "frontend",
+        "low"
+      ],
+      "final_pair": [
+        "frontend",
+        "low"
+      ],
+      "pair_changed": false,
+      "matches_reference": true,
+      "raw_labels": {
+        "category": "frontend",
+        "priority": "low"
+      },
+      "raw_valid": true,
+      "source": "mock",
+      "fallback_used": false,
+      "error_code": null,
+      "provider_calls": 1,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    },
+    {
+      "mode": "mock",
+      "id": "A4",
+      "original_final_pair": [
+        "frontend",
+        "low"
+      ],
+      "final_pair": [
+        "frontend",
+        "low"
+      ],
+      "pair_changed": false,
+      "matches_reference": true,
+      "raw_labels": {
+        "category": "frontend",
+        "priority": "low"
+      },
+      "raw_valid": true,
+      "source": "mock",
+      "fallback_used": false,
+      "error_code": null,
+      "provider_calls": 1,
+      "issue_unchanged": true,
+      "comments_unchanged": true
+    }
+  ]
+}

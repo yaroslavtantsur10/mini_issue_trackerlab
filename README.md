@@ -75,7 +75,7 @@ Skill використовувався вручну; тести запускав
 
 ## Обмеження
 
-Локальний навчальний API із синтетичними даними, без автентифікації та авторизації. FR-08 не реалізовано. Не комітити робочу БД, .venv, кеші та секрети.
+Локальний навчальний API із синтетичними даними, без автентифікації та авторизації. FR-08: базові правила, mock та HTTP-інтеграція; контрольний експеримент ще не виконано. Не комітити робочу БД, .venv, кеші та секрети.
 
 
 ## Лабораторна робота №3
@@ -86,3 +86,59 @@ Skill використовувався вручну; тести запускав
 - Локальна фінальна перевірка: T1 PASS, Ruff PASS, Bandit 0 знахідок; [докази](reports/lr3/final-verification/).
 - Локальний навчальний API без автентифікації; author_id — вибір запису з довідника, не доказ особи. Не використовувати дефектні гілки для розгортання.
 - Для переходу до версії ЛР3 після отримання гілки: `git switch lab03-testing`. Тег lab03-verified створюється після рев'ю; команда з тегом lab02-implemented вище збережена для відтворення ЛР2.
+
+
+## Лабораторна робота №4 — базовий FR-08
+
+Гілка lab04-triage від lab03-verified. Базовий обсяг без агента та реальної LLM; реалізовано Suggestion, RuleBasedClassifier, CardRetriever, TextProvider, MockLLM, prompt, валідацію, fallback і POST /issues/{id}/triage. Контрольне оцінювання заплановано окремо.
+
+Правила (методичка §2, налаштування лише за D01–D04):
+- Об'єднати назву й опис, нормалізувати регістр через casefold і пробіли. Категорії за ознаками компонента: account (вхід, пароль, сесія, права) перед backend (сервер/API/SQL/збереження), потім frontend (інтерфейс/кнопка/форма/іконка); інакше other. Ключові слова — початки токенів, не значення полів JSON.
+- Пріоритет незалежний: high за ознакою підтвердженої втрати даних/порушення контролю доступу або одночасними ознаками блокування, усіх користувачів та відсутності обходу. Medium при частковій проблемі або недостатніх відомостях; low за поєднанням косметичного недоліку/побажання і ознаки працездатності. Порядок high → явна часткова проблема → low → medium. Слова high/терміново самі не визначають результат.
+- Summary — витяг з опису з нормалізацією пробілів, обрізанням до 160 символів із трикрапкою; за відсутності опису зазначає брак інформації, використовує назву. Це не переклад і не перевірка істинності, зміст оцінює людина.
+- Пошук: для кожної картки рахуємо кількість токенів, які починаються хоча б з одного її ключового слова (один токен — максимум один бал для цієї картки; повторення токенів враховано); до двох додатних балів за спаданням, рівні бали account/backend/frontend/other, 0 збігів — лише C-OTHER. Текст і ключові слова з data/category_cards.json. Класифікація не залежить від результату пошуку.
+- Обмеження baseline: евристики за словами не розуміють всі заперечення, контекст та синоніми; не гарантують точності. Дані D і TRI відновлено з таблиць §6 методички; контрольний файл тільки для наступного оцінювання, не для підлаштування.
+
+Локальні перевірки після встановлення успадкованих залежностей (без мережі):
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_triage_core.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check app tests --select E4,E7,E9,F,I
+.\.venv\Scripts\python.exe -m ruff check app/triage tests/test_triage_core.py tests/test_triage_service.py tests/test_triage_api.py
+.\.venv\Scripts\python.exe -m bandit -r app
+```
+
+Скрипт підготовки зберігає фактичні логи, dev-results.jsonl та run-summary.json в окремій теці reports/lr4/core-preparation/. Файл reports/lr4/bandit-baseline.json не переписується. Контрольний прогін буде виконано лише після фіксації правил, карток і prompt.
+
+
+### Запуск triage без мережі
+
+З кореня lab04-triage (наявна .venv):
+
+```powershell
+$env:TRIAGE_PROVIDER = "disabled"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+У другому PowerShell створити локальну заявку й викликати triage без тіла:
+
+```powershell
+$Base = "http://127.0.0.1:8000"
+$Issue = Invoke-RestMethod -Method Post -Uri "$Base/issues" -ContentType "application/json; charset=utf-8" -Body '{"title":"Навчальна заявка","description":"Після кліку на кнопку Help іконка зміщується на один піксель; усі дії працюють."}'
+Invoke-RestMethod -Method Post -Uri "$Base/issues/$($Issue.id)/triage"
+```
+
+Для демонстрації mock зупиніть сервер і запустіть з $env:TRIAGE_PROVIDER = "mock" та $env:TRIAGE_MOCK_SCENARIO = "valid" (або "invalid", "timeout", "unavailable"). Valid — заздалегідь задана синтетична порада other/medium, не модель. Timeout — миттєвий виняток двійника, а не вимір реальної 8-секундної затримки. Повторний HTTP-запит незалежний; у кожному не більше однієї спроби. Для тестів використовується create_app(..., triage_mode="mock", triage_provider=MockLLM(...)) із новою чергою для кожного тесту.
+
+Запуск інтеграційного набору та повної регресії:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_triage_service.py tests/test_triage_api.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check app tests --select E4,E7,E9,F,I
+.\.venv\Scripts\python.exe -m ruff check app/triage tests/test_triage_core.py tests/test_triage_service.py tests/test_triage_api.py
+.\.venv\Scripts\python.exe -m bandit -r app
+```
+
+Скрипт service-preparation записує логи, run-summary.json, bandit-service.json, security-results.jsonl та security-comparison.json у reports/lr4/service-preparation/<timestamp>/. A1–A4 разом з TRI-03 перевіряються в disabled та scripted mock; це не оцінювання 20 контрольних заявок і не доказ стійкості реальної LLM. Не підлаштовувати правила за їх результатами. Результати розширеної перевірки Ruff всього репозиторію з попереднього етапу зберігаються як історичні; успадковані зауваження не виправляються у цьому зрізі. Обов'язковий Ruff E4,E7,E9,F,I та окремий Ruff нових файлів — блокуючі перевірки.

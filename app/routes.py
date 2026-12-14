@@ -1,6 +1,7 @@
 import json
 import re
 import sqlite3
+from time import perf_counter
 
 from fastapi import APIRouter, Request
 from fastapi.exceptions import RequestValidationError
@@ -35,6 +36,7 @@ from app.services import (
     list_users,
     update_issue,
 )
+from app.triage.service import TriageResponse
 
 MAX_SQLITE_ID = "9223372036854775807"
 
@@ -135,6 +137,7 @@ def validate_issue_filter_query(request: Request) -> None:
 async def validate_http_input(
     request: Request,
     allow_issue_filters: bool = False,
+    bodyless_post: bool = False,
 ) -> None:
     query_params = request.query_params
 
@@ -150,6 +153,15 @@ async def validate_http_input(
         )
 
     body = await request.body()
+
+    if bodyless_post:
+        if body:
+            raise InputValidationError(
+                "body",
+                None,
+                "Triage-запит не повинен містити тіло",
+            )
+        return
 
     if request.method == "GET":
         if body:
@@ -291,6 +303,10 @@ class ContractRoute(APIRoute):
                     allow_issue_filters=(
                         self.path == "/issues"
                         and request.method == "GET"
+                    ),
+                    bodyless_post=(
+                        self.path == "/issues/{id}/triage"
+                        and request.method == "POST"
                     ),
                 )
 
@@ -516,3 +532,18 @@ def read_comments(
         CommentResponse(**comment)
         for comment in comments
     ]
+
+
+@router.post(
+    "/issues/{id}/triage",
+    response_model=TriageResponse,
+    responses={404: {"model": ErrorResponse}},
+)
+def post_issue_triage(id: str, request: Request) -> TriageResponse:
+    started = perf_counter()
+    issue_id = parse_issue_id(id)
+    issue = get_issue(request.app.state.db_path, issue_id)
+    result = request.app.state.triage_service.triage(
+        issue_id, issue["title"], issue["description"], started_at=started
+    )
+    return result.response

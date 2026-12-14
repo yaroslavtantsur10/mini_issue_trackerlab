@@ -2,7 +2,7 @@
 
 **ЛР1 · Версія 1.0 (для погодження та перехресного рев’ю)**
 
-Джерела: [requirements.md](requirements.md), [architecture.md](architecture.md), методичка LR1_Mini_Issue_Tracker_Requirements_Design.docx, крок 7. Бізнес-правила визначає requirements.md; цей документ конкретизує HTTP-представлення, не змінюючи D-01–D-19. Стек: Python, FastAPI, SQLite, pytest. Дев’ять операцій; FR-08 лише у ЛР4.
+Джерела: [requirements.md](requirements.md), [architecture.md](architecture.md), методичка LR1_Mini_Issue_Tracker_Requirements_Design.docx, крок 7. Бізнес-правила визначає requirements.md; цей документ конкретизує HTTP-представлення, не змінюючи D-01–D-19. Стек: Python, FastAPI, SQLite, pytest. Дев’ять успадкованих операцій; для ЛР4 нижче додано контракт десятої операції POST triage.
 
 ## 1. Загальні правила
 
@@ -519,3 +519,47 @@ FR-07 застосовується до всіх операцій збереже
 | API-07 | Межа ID SQLite, десятковий path, Unicode-кодові точки для довжин | Однозначна технічна валідація |
 
 Після погодження слід послатися на ці рішення з requirements.md, не дублюючи альтернативні бізнес-правила. API-контракт не додає маршрутів AI, видалення, авторизації, пагінації чи окремого призначення виконавця. Усі дев’ять маршрутів мають path/query/body, успішний код, приклад відповіді та релевантні помилки. Перехресне рев’ю та фактична реалізація FastAPI ще не виконані; наступний артефакт — traceability.csv.
+
+
+## Доповнення ЛР4 — POST /issues/{id}/triage (FR-08 / US-08)
+
+**Статус:** базову реалізацію маршруту, локального сервісу і сценарного mock додано; контрольне оцінювання ще не запускалося.
+
+- Path: id за незмінними правилами §1.1. Немає query-параметрів або тіла запиту; будь-яке непорожнє тіло чи query дає 422. Content-Type для порожнього тіла не потрібен.
+- Спочатку валідація path/query, потім читання заявки; неіснуюча заявка — 404 ISSUE_NOT_FOUND, некоректний вхід — 422 VALIDATION_ERROR (формат §1.2); несподівана внутрішня помилка — 500 INTERNAL_ERROR. До валідації та знаходження заявки провайдер не викликається.
+- Для існуючої заявки (включно з CLOSED) 200 JSON навіть за очікуваних збоїв провайдера. Не виконує SQL-записів і не змінює Issue або Comment; PATCH лишається окремою операцією.
+
+| Поле відповіді | Тип і обмеження |
+| --- | --- |
+| issue_id | integer, ID заявки |
+| suggestion | об'єкт рівно з category (frontend/backend/account/other), priority (low/medium/high), summary (string, 1–160 символів після strip) |
+| source | mock або rule_based; llm зарезервовано методичкою, не реалізуємо |
+| fallback_used | boolean; true для правил, включно з disabled |
+| error_code | null при успіху; disabled, invalid_output, timeout або unavailable при fallback |
+| needs_review | завжди true |
+| retrieved_card_ids | array рядків; максимум 2 ID реально переданих карток; [] при disabled |
+| latency_ms | невід'ємне число, час обробки в мілісекундах |
+
+Ілюстративний приклад відповіді (disabled, заявка D01; час наведено лише для ілюстрації):
+
+```json
+{
+  "issue_id": 1,
+  "suggestion": {
+    "category": "frontend",
+    "priority": "low",
+    "summary": "Після кліку на кнопку Help іконка зміщується на один піксель; усі дії працюють."
+  },
+  "source": "rule_based",
+  "fallback_used": true,
+  "error_code": "disabled",
+  "needs_review": true,
+  "retrieved_card_ids": [],
+  "latency_ms": 1
+}
+```
+
+Успішний mock: source=mock, fallback_used=false, error_code=null. Для disabled викликів 0; для mock максимум 1. До JSON/Pydantic перевіряти розмір сирої відповіді UTF-8 (<=4096 байтів); сувора схема forbids extra fields, не приймає coercion, вимагає всі три поля. Markdown, невалідний JSON та перевищення меж — invalid_output; timeout/unavailable — відповідні коди. Немає повторів та виконання інструкцій з тексту. Ліміт 8 с застосовувався б до реального адаптера (поза обсягом).
+Структурно валідна змістовна помилка не є fallback. needs_review завжди true.
+
+Внутрішні метадані для оцінювання: selected_card_ids (результат пошуку), provider_calls (кожна спроба перед викликом), raw_valid (N/A при 0 викликів), версія prompt; вони не розширюють публічний JSON-контракт. Схема Suggestion реалізована в app/triage/schemas.py, зовнішня TriageResponse та внутрішній TriageResult — у app/triage/service.py. raw_valid=None у Python означає N/A; false — невдала спроба або невалідна відповідь; true — валідна. Сервіс відхиляє також дублікати JSON-ключів, не-JSON константи та некоректний Unicode. Неочікувані помилки не маскуються fallback: чинний ContractRoute повертає 500 без розкриття деталей. Тайм-аут і недоступність двійника імітуються винятками, фізичного очікування 8 с та звернення до мережі немає.
