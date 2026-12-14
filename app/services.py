@@ -175,3 +175,7 @@ def list_comments(
 
 def matches_status(issue: dict, value: str | None) -> bool:
     return value is None or issue["status"] == value
+
+
+def matches_priority(issue: dict, value: str | None) -> bool:
+    return value is None or issue["priority"] == value

@@ -1018,3 +1018,33 @@ def test_matches_status(status, value, expected):
 
     assert matches_status(issue, value) is expected
     assert issue == original
+
+
+@pytest.mark.parametrize(
+    ("priority", "value", "expected"),
+    [
+        ("medium", None, True),
+        ("low", "low", True),
+        ("medium", "medium", True),
+        ("high", "high", True),
+        ("low", "high", False),
+        ("high", "HIGH", False),
+    ],
+)
+def test_matches_priority(priority, value, expected):
+    from app.services import matches_priority
+
+    issue = {
+        "id": 1,
+        "title": "Experiment issue",
+        "description": "Original description",
+        "status": "OPEN",
+        "priority": priority,
+        "assignee_id": None,
+        "created_at": "2026-01-15T10:00:00.000000Z",
+    }
+
+    original = issue.copy()
+
+    assert matches_priority(issue, value) is expected
+    assert issue == original
