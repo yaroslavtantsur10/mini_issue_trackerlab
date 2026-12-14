@@ -179,3 +179,7 @@ def list_comments(
             connection,
             issue_id,
         )
+
+
+def matches_priority(issue: dict, value: str | None) -> bool:
+    return value is None or issue["priority"] == value
