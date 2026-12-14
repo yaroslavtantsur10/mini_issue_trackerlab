@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app import database
-from app.schemas import IssueCreate, IssueStatus
+from app.schemas import IssueCreate, IssueStatus, IssueUpdate
 
 ALLOWED_STATUS_TRANSITIONS = {
     "OPEN": {"IN_PROGRESS", "CLOSED"},
@@ -100,4 +100,40 @@ def change_issue_status(
             connection,
             issue_id,
             requested_status,
+        )
+
+
+class IssueClosedError(Exception):
+    pass
+
+
+def update_issue(
+    db_path: Path,
+    issue_id: int,
+    payload: IssueUpdate,
+) -> dict:
+    changes = payload.model_dump(exclude_unset=True)
+
+    with database.write_transaction(db_path) as connection:
+        issue = database.read_issue_in_transaction(
+            connection,
+            issue_id,
+        )
+
+        if issue is None:
+            raise IssueNotFoundError()
+
+        if issue["status"] == "CLOSED":
+            raise IssueClosedError()
+
+        if all(
+            issue[field] == value
+            for field, value in changes.items()
+        ):
+            return issue
+
+        return database.update_issue_fields(
+            connection,
+            issue_id,
+            changes,
         )

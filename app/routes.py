@@ -15,16 +15,19 @@ from app.schemas import (
     IssueCreate,
     IssueResponse,
     IssueStatusUpdate,
+    IssueUpdate,
     UserResponse,
 )
 from app.services import (
     InvalidStatusTransitionError,
+    IssueClosedError,
     IssueNotFoundError,
     change_issue_status,
     create_issue,
     get_issue,
     list_issues,
     list_users,
+    update_issue,
 )
 
 MAX_SQLITE_ID = "9223372036854775807"
@@ -271,6 +274,12 @@ class ContractRoute(APIRoute):
                     "Заявку не знайдено",
                 )
 
+            except IssueClosedError:
+                return error_response(
+                    409,
+                    "ISSUE_CLOSED",
+                    "Закриту заявку не можна редагувати",
+                )
             except InvalidStatusTransitionError as exception:
                 return error_response(
                     409,
@@ -387,6 +396,30 @@ def patch_issue_status(
         request.app.state.db_path,
         issue_id,
         payload.status,
+    )
+
+    return IssueResponse(**issue)
+
+
+@router.patch(
+    "/issues/{id}",
+    response_model=IssueResponse,
+    responses={
+        404: {"model": ErrorResponse},
+        409: {"model": ErrorResponse},
+    },
+)
+def patch_issue(
+    id: str,
+    payload: IssueUpdate,
+    request: Request,
+) -> IssueResponse:
+    issue_id = parse_issue_id(id)
+
+    issue = update_issue(
+        request.app.state.db_path,
+        issue_id,
+        payload,
     )
 
     return IssueResponse(**issue)

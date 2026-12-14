@@ -580,3 +580,92 @@ def test_concurrent_status_changes_are_atomic(status_client):
 
     assert stored.status_code == 200
     assert stored.json() == expected_closed
+
+
+def test_concurrent_patch_and_close(status_client):
+    original = create_issue_for_status(status_client, "OPEN")
+    path = f"/issues/{original['id']}"
+
+    changes = {
+        "title": "Concurrent update",
+        "description": "Updated description",
+        "priority": "low",
+        "assignee_id": 2,
+    }
+
+    barrier = Barrier(2)
+
+    def edit_issue():
+        barrier.wait(timeout=10)
+        return status_client.patch(path, json=changes)
+
+    def close_issue():
+        barrier.wait(timeout=10)
+        return status_client.patch(
+            f"{path}/status",
+            json={"status": "CLOSED"},
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        edit_future = executor.submit(edit_issue)
+        close_future = executor.submit(close_issue)
+
+        edit_response = edit_future.result(timeout=20)
+        close_response = close_future.result(timeout=20)
+
+    assert close_response.status_code == 200
+
+    if edit_response.status_code == 200:
+        edited = {**original, **changes}
+        assert edit_response.json() == edited
+        expected = {**edited, "status": "CLOSED"}
+    else:
+        assert_status_error(edit_response, 409, "ISSUE_CLOSED")
+        expected = {**original, "status": "CLOSED"}
+
+    assert close_response.json() == expected
+
+    stored = status_client.get(path)
+    assert stored.status_code == 200
+    assert stored.json() == expected
+
+
+def test_concurrent_disjoint_patches(status_client):
+    original = create_issue_for_status(status_client, "OPEN")
+    path = f"/issues/{original['id']}"
+
+    first_changes = {"title": "Concurrent title"}
+    second_changes = {"assignee_id": 2}
+
+    barrier = Barrier(2)
+
+    def patch_fields(changes):
+        barrier.wait(timeout=10)
+        return status_client.patch(path, json=changes)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        first_future = executor.submit(patch_fields, first_changes)
+        second_future = executor.submit(patch_fields, second_changes)
+
+        first_response = first_future.result(timeout=20)
+        second_response = second_future.result(timeout=20)
+
+    assert first_response.status_code == 200
+    assert second_response.status_code == 200
+
+    expected = {**original, **first_changes, **second_changes}
+
+    first_only = {**original, **first_changes}
+    second_only = {**original, **second_changes}
+
+    assert (
+        (first_response.json() == first_only
+         and second_response.json() == expected)
+        or
+        (first_response.json() == expected
+         and second_response.json() == second_only)
+    )
+
+    stored = status_client.get(path)
+    assert stored.status_code == 200
+    assert stored.json() == expected

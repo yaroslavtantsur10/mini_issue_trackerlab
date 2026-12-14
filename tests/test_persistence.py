@@ -259,3 +259,106 @@ def test_status_change_persists_after_restart(tmp_path):
 
         assert issues.status_code == 200
         assert issues.json() == [expected]
+
+
+def test_patch_persists_after_restart(db_path):
+    with TestClient(create_app(db_path)) as client:
+        response = client.post(
+            "/issues",
+            json={
+                "title": "Original title",
+                "description": "Original description",
+                "priority": "low",
+            },
+        )
+        assert response.status_code == 201
+
+        original = response.json()
+        path = f"/issues/{original['id']}"
+
+        changes = {
+            "title": "Updated title",
+            "description": "Updated description",
+            "priority": "high",
+            "assignee_id": 2,
+        }
+
+        response = client.patch(path, json=changes)
+        expected = {**original, **changes}
+
+        assert response.status_code == 200
+        assert response.json() == expected
+
+    with TestClient(create_app(db_path)) as client:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.json() == expected
+        assert client.get("/issues").json() == [expected]
+
+
+def test_unassign_persists_after_restart(db_path):
+    with TestClient(create_app(db_path)) as client:
+        response = client.post(
+            "/issues",
+            json={"title": "Assignment persistence"},
+        )
+        assert response.status_code == 201
+
+        original = response.json()
+        path = f"/issues/{original['id']}"
+
+        response = client.patch(path, json={"assignee_id": 1})
+        assert response.status_code == 200
+        assert response.json() == {**original, "assignee_id": 1}
+
+        response = client.patch(path, json={"assignee_id": None})
+        assert response.status_code == 200
+        assert response.json() == original
+
+    with TestClient(create_app(db_path)) as client:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.json() == original
+        assert response.json()["assignee_id"] is None
+
+
+def test_invalid_patch_atomic_after_restart(db_path):
+    with TestClient(create_app(db_path)) as client:
+        response = client.post(
+            "/issues",
+            json={
+                "title": "Original title",
+                "description": "Original description",
+                "priority": "high",
+            },
+        )
+        assert response.status_code == 201
+
+        original = response.json()
+        path = f"/issues/{original['id']}"
+
+        response = client.patch(path, json={"assignee_id": 1})
+        assert response.status_code == 200
+
+        expected = {**original, "assignee_id": 1}
+        assert response.json() == expected
+
+        response = client.patch(
+            path,
+            json={
+                "title": "Updated title",
+                "description": "",
+                "priority": "invalid",
+                "assignee_id": None,
+            },
+        )
+
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+        assert client.get(path).json() == expected
+
+    with TestClient(create_app(db_path)) as client:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.json() == expected
+        assert client.get("/issues").json() == [expected]

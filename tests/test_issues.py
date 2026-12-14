@@ -400,3 +400,601 @@ def test_database_error_response(
     assert_error(response, 500, "INTERNAL_ERROR")
     assert "private SQL details" not in response.text
     assert "traceback" not in response.text.lower()
+
+
+# Slice B: partial issue updates and assignment.
+
+
+def assert_patch_success(client, issue, changes, expected_changes=None):
+    path = f"/issues/{issue['id']}"
+    response = client.patch(path, json=changes)
+
+    assert response.status_code == 200
+
+    expected = {
+        **issue,
+        **(changes if expected_changes is None else expected_changes),
+    }
+
+    assert response.json() == expected
+
+    stored = client.get(path)
+    assert stored.status_code == 200
+    assert stored.json() == expected
+
+    return expected
+
+
+def assert_patch_rejected(client, issue, changes, status_code, code):
+    path = f"/issues/{issue['id']}"
+    before = client.get("/issues").json()
+
+    response = client.patch(path, json=changes)
+    assert_error(response, status_code, code)
+
+    stored = client.get(path)
+    assert stored.status_code == 200
+    assert stored.json() == issue
+    assert client.get("/issues").json() == before
+
+
+def create_closed_issue_for_patch(client, assignee_id=None):
+    issue = create_issue(
+        client,
+        title="Closed issue",
+        description="Original description",
+        priority="high",
+    )
+
+    if assignee_id is not None:
+        issue = assert_patch_success(
+            client,
+            issue,
+            {"assignee_id": assignee_id},
+        )
+
+    response = client.patch(
+        f"/issues/{issue['id']}/status",
+        json={"status": "CLOSED"},
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {**issue, "status": "CLOSED"}
+
+    return response.json()
+
+
+# T07: partial updates.
+@pytest.mark.parametrize("status", ["OPEN", "IN_PROGRESS"])
+def test_patch_title_only(client, status):
+    issue = create_issue(
+        client,
+        title="Original title",
+        description="Original description",
+        priority="high",
+    )
+
+    if status == "IN_PROGRESS":
+        response = client.patch(
+            f"/issues/{issue['id']}/status",
+            json={"status": status},
+        )
+        assert response.status_code == 200
+        issue = response.json()
+
+    assert_patch_success(
+        client,
+        issue,
+        {"title": "  Updated title  "},
+        {"title": "Updated title"},
+    )
+
+
+def test_patch_description_priority(client):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_success(
+        client,
+        issue,
+        {
+            "description": "  Updated description  ",
+            "priority": "high",
+        },
+    )
+
+
+def test_clear_description(client):
+    issue = create_issue(
+        client,
+        title="Original title",
+        description="Original description",
+    )
+
+    assert_patch_success(client, issue, {"description": ""})
+
+
+@pytest.mark.parametrize("field", ["title", "description", "priority"])
+def test_patch_null_rejected(client, field):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {field: None},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+# T14: empty PATCH and forbidden fields.
+def test_patch_empty_rejected(client):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("id", 10),
+        ("created_at", "2026-01-15T10:00:00.000000Z"),
+        ("status", "CLOSED"),
+        ("unknown", "value"),
+    ],
+)
+def test_patch_unknown_forbidden_fields(client, field, value):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"title": "Updated title", field: value},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+def test_patch_atomic_invalid_priority(client):
+    issue = create_issue(
+        client,
+        title="Original title",
+        description="Original description",
+        priority="high",
+    )
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {
+            "title": "Updated title",
+            "description": "Updated description",
+            "priority": "invalid",
+            "assignee_id": 1,
+        },
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"title": "Updated title"},
+        {"description": "Updated description"},
+        {"priority": "low"},
+        {"title": "Closed issue"},
+        {"title": "Updated title", "assignee_id": 1},
+    ],
+)
+def test_patch_closed_rejected(client, changes):
+    issue = create_closed_issue_for_patch(client)
+
+    assert_patch_rejected(
+        client,
+        issue,
+        changes,
+        409,
+        "ISSUE_CLOSED",
+    )
+
+
+def test_patch_missing_issue(client):
+    issue = create_issue(client, title="Existing issue")
+
+    response = client.patch(
+        "/issues/999",
+        json={"title": "Updated title"},
+    )
+
+    assert_error(response, 404, "ISSUE_NOT_FOUND")
+    assert client.get("/issues").json() == [issue]
+
+
+# T08: assign, reassign and unassign.
+def test_assign_agent_a(client):
+    issue = create_issue(client, title="Original title")
+    assert_patch_success(client, issue, {"assignee_id": 1})
+
+
+def test_reassign_agent_b(client):
+    issue = create_issue(client, title="Original title")
+    issue = assert_patch_success(client, issue, {"assignee_id": 1})
+    assert_patch_success(client, issue, {"assignee_id": 2})
+
+
+def test_unassign_agent(client):
+    issue = create_issue(client, title="Original title")
+    issue = assert_patch_success(client, issue, {"assignee_id": 2})
+    assert_patch_success(client, issue, {"assignee_id": None})
+
+
+def test_patch_omitted_assignee(client):
+    issue = create_issue(client, title="Original title")
+    issue = assert_patch_success(client, issue, {"assignee_id": 1})
+
+    assert_patch_success(
+        client,
+        issue,
+        {
+            "title": "Updated title",
+            "description": "",
+            "priority": "high",
+        },
+    )
+
+
+@pytest.mark.parametrize("assignee_id", [0, -1, 3, 999])
+def test_assign_invalid_id(client, assignee_id):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"assignee_id": assignee_id},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+@pytest.mark.parametrize(
+    "assignee_id",
+    ["1", "2", 1.0, 2.0, 1.5, True, False, [], {}],
+)
+def test_assign_strict_type(client, assignee_id):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"assignee_id": assignee_id},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+def test_assign_closed_rejected(client):
+    issue = create_closed_issue_for_patch(client)
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"assignee_id": 1},
+        409,
+        "ISSUE_CLOSED",
+    )
+
+
+def test_unassign_closed_rejected(client):
+    issue = create_closed_issue_for_patch(client, assignee_id=2)
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"assignee_id": None},
+        409,
+        "ISSUE_CLOSED",
+    )
+
+
+@pytest.mark.parametrize("assignee_id", [1, 2, None])
+def test_assign_missing_issue(client, assignee_id):
+    issue = create_issue(client, title="Existing issue")
+
+    response = client.patch(
+        "/issues/999",
+        json={"assignee_id": assignee_id},
+    )
+
+    assert_error(response, 404, "ISSUE_NOT_FOUND")
+    assert client.get("/issues").json() == [issue]
+
+
+# Additional validation and transaction tests.
+@pytest.mark.parametrize("length", [3, 120])
+def test_patch_title_valid_boundaries(client, length):
+    issue = create_issue(client, title="Original title")
+    title = "a" * length
+
+    assert_patch_success(
+        client,
+        issue,
+        {"title": f" {title} "},
+        {"title": title},
+    )
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["", " ", "ab", "a" * 121, 123, True, []],
+)
+def test_patch_title_invalid_boundaries(client, title):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"title": title},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+def test_patch_description_max_length(client):
+    issue = create_issue(client, title="Original title")
+    assert_patch_success(client, issue, {"description": "a" * 2000})
+
+
+@pytest.mark.parametrize("description", ["a" * 2001, 123, False])
+def test_patch_description_invalid(client, description):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"description": description},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+@pytest.mark.parametrize("priority", ["low", "medium", "high"])
+def test_patch_valid_priorities(client, priority):
+    issue = create_issue(client, title="Original title")
+    assert_patch_success(client, issue, {"priority": priority})
+
+
+@pytest.mark.parametrize("priority", ["HIGH", "urgent", "", True, 1])
+def test_patch_invalid_priorities(client, priority):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"priority": priority},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+def test_patch_atomic_invalid_assignee(client):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"title": "Updated title", "assignee_id": 3},
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+def test_patch_all_fields(client):
+    issue = create_issue(client, title="Original title")
+
+    assert_patch_success(
+        client,
+        issue,
+        {
+            "title": "Updated title",
+            "description": "Updated description",
+            "priority": "high",
+            "assignee_id": 2,
+        },
+    )
+
+
+def test_patch_validation_precedes_missing_issue(client):
+    issue = create_issue(client, title="Existing issue")
+
+    response = client.patch(
+        "/issues/999",
+        json={"assignee_id": True},
+    )
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+    assert client.get("/issues").json() == [issue]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{}, {"title": None}, {"assignee_id": 3}, {"status": "OPEN"}],
+)
+def test_patch_validation_precedes_closed(client, changes):
+    issue = create_closed_issue_for_patch(client)
+
+    assert_patch_rejected(
+        client,
+        issue,
+        changes,
+        422,
+        "VALIDATION_ERROR",
+    )
+
+
+def test_reassign_closed_rejected(client):
+    issue = create_closed_issue_for_patch(client, assignee_id=1)
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"assignee_id": 2},
+        409,
+        "ISSUE_CLOSED",
+    )
+
+
+def test_patch_closed_same_assignee_rejected(client):
+    issue = create_closed_issue_for_patch(client, assignee_id=1)
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"assignee_id": 1},
+        409,
+        "ISSUE_CLOSED",
+    )
+
+
+def test_patch_closed_already_unassigned_rejected(client):
+    issue = create_closed_issue_for_patch(client)
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"assignee_id": None},
+        409,
+        "ISSUE_CLOSED",
+    )
+
+
+@pytest.mark.parametrize(
+    "issue_id",
+    ["0", "-1", "abc", "1.5", "9223372036854775808"],
+)
+def test_patch_invalid_issue_id(client, issue_id):
+    issue = create_issue(client, title="Original title")
+
+    response = client.patch(
+        f"/issues/{issue_id}",
+        json={"title": "Updated title"},
+    )
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+    assert client.get("/issues").json() == [issue]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "",
+        "{",
+        "null",
+        "[]",
+        '{"assignee_id":1,"assignee_id":2}',
+        '{"assignee_id":NaN}',
+    ],
+)
+def test_patch_invalid_json_body(client, body):
+    issue = create_issue(client, title="Original title")
+
+    response = client.patch(
+        f"/issues/{issue['id']}",
+        content=body,
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+    assert client.get("/issues").json() == [issue]
+
+
+def test_patch_unexpected_query_rejected(client):
+    issue = create_issue(client, title="Original title")
+
+    response = client.patch(
+        f"/issues/{issue['id']}?unknown=value",
+        json={"title": "Updated title"},
+    )
+
+    assert_error(response, 422, "VALIDATION_ERROR")
+    assert client.get("/issues").json() == [issue]
+
+
+def test_patch_same_values_no_database_update(client, monkeypatch):
+    issue = create_issue(client, title="Original title")
+
+    def unexpected_update(*args, **kwargs):
+        pytest.fail("An unchanged issue must not be updated")
+
+    monkeypatch.setattr(
+        database,
+        "update_issue_fields",
+        unexpected_update,
+    )
+
+    assert_patch_success(
+        client,
+        issue,
+        {"title": issue["title"], "assignee_id": None},
+    )
+
+
+def test_patch_closed_does_not_call_update(client, monkeypatch):
+    issue = create_closed_issue_for_patch(client)
+
+    def unexpected_update(*args, **kwargs):
+        pytest.fail("A closed issue must not be updated")
+
+    monkeypatch.setattr(
+        database,
+        "update_issue_fields",
+        unexpected_update,
+    )
+
+    assert_patch_rejected(
+        client,
+        issue,
+        {"title": "Updated title"},
+        409,
+        "ISSUE_CLOSED",
+    )
+
+
+def test_patch_rollback_on_database_error(client, monkeypatch):
+    issue = create_issue(
+        client,
+        title="Original title",
+        description="Original description",
+        priority="high",
+    )
+
+    original_update = database.update_issue_fields
+
+    def fail_after_update(connection, issue_id, changes):
+        original_update(connection, issue_id, changes)
+        raise sqlite3.OperationalError("private SQL details")
+
+    monkeypatch.setattr(
+        database,
+        "update_issue_fields",
+        fail_after_update,
+    )
+
+    response = client.patch(
+        f"/issues/{issue['id']}",
+        json={
+            "title": "Updated title",
+            "priority": "low",
+            "assignee_id": 2,
+        },
+    )
+
+    assert_error(response, 500, "INTERNAL_ERROR")
+    assert "private SQL details" not in response.text
+    assert client.get(f"/issues/{issue['id']}").json() == issue
+    assert client.get("/issues").json() == [issue]

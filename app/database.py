@@ -213,3 +213,41 @@ def update_issue_status(
         )
 
     return issue
+
+
+def update_issue_fields(
+    connection: sqlite3.Connection,
+    issue_id: int,
+    changes: dict,
+) -> dict:
+    cursor = connection.execute(
+        """
+        UPDATE issues
+        SET title = CASE WHEN ? THEN ? ELSE title END,
+            description = CASE WHEN ? THEN ? ELSE description END,
+            priority = CASE WHEN ? THEN ? ELSE priority END,
+            assignee_id = CASE WHEN ? THEN ? ELSE assignee_id END
+        WHERE id = ?
+        """,
+        (
+            "title" in changes,
+            changes.get("title"),
+            "description" in changes,
+            changes.get("description"),
+            "priority" in changes,
+            changes.get("priority"),
+            "assignee_id" in changes,
+            changes.get("assignee_id"),
+            issue_id,
+        ),
+    )
+
+    if cursor.rowcount != 1:
+        raise sqlite3.DatabaseError("Issue update failed")
+
+    issue = read_issue_in_transaction(connection, issue_id)
+
+    if issue is None:
+        raise sqlite3.DatabaseError("Updated issue could not be read")
+
+    return issue
