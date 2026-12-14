@@ -104,7 +104,7 @@ def insert_issue(
 ) -> dict:
     with get_connection(db_path) as connection:
         cursor = connection.execute(
-            """
+            f"""
             INSERT INTO issues (
                 title,
                 description,
@@ -113,10 +113,9 @@ def insert_issue(
                 assignee_id,
                 created_at
             )
-            VALUES (?, ?, ?, ?, NULL, ?)
+            VALUES ('{title}', ?, ?, ?, NULL, ?)
             """,
             (
-                title,
                 description,
                 priority,
                 status,
