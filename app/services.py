@@ -21,10 +21,7 @@ class InvalidStatusTransitionError(Exception):
         current_status: str,
         requested_status: str,
     ):
-        super().__init__(
-            f"Перехід {current_status} -> "
-            f"{requested_status} заборонено"
-        )
+        super().__init__(f"Перехід {current_status} -> {requested_status} заборонено")
 
 
 def list_users(db_path: str | Path) -> list[dict]:
@@ -88,9 +85,7 @@ def change_issue_status(
         if requested_status == current_status:
             return issue
 
-        if requested_status not in (
-            ALLOWED_STATUS_TRANSITIONS[current_status]
-        ):
+        if requested_status not in (ALLOWED_STATUS_TRANSITIONS[current_status]):
             raise InvalidStatusTransitionError(
                 current_status,
                 requested_status,
@@ -126,10 +121,7 @@ def update_issue(
         if issue["status"] == "CLOSED":
             raise IssueClosedError()
 
-        if all(
-            issue[field] == value
-            for field, value in changes.items()
-        ):
+        if all(issue[field] == value for field, value in changes.items()):
             return issue
 
         return database.update_issue_fields(
@@ -179,3 +171,7 @@ def list_comments(
             connection,
             issue_id,
         )
+
+
+def matches_status(issue: dict, value: str | None) -> bool:
+    return value is None or issue["status"] == value
