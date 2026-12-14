@@ -3,11 +3,9 @@ name: tracker-slice
 description: Реалізує або виправляє один вертикальний зріз Mini Issue Tracker мінімальним diff відповідно до docs/api-contract.md. Використовуй для маршрутів заявок, статусів, виконавців, коментарів, фільтрів, схем, бізнес-правил і тестів. Не використовуй для README, налаштування середовища, редагування документації ЛР1, загальних питань про Python та FR-08.
 ---
 # Реалізація одного зрізу Mini Issue Tracker
-Версія: v0. Базова специфікація: lab01-spec.
+Версія: v1. Базова специфікація: lab01-spec.
 Обсяг реалізації: FR-01–FR-07. FR-08 відкладено до ЛР4.
-
 ## 1. Джерела вимог
-
 - docs/requirements.md — FR, US, AC, BR та NFR.
 - docs/architecture.md — компоненти, залежності та структура.
 - docs/api-contract.md — маршрути, схеми, HTTP-коди й помилки.
@@ -17,9 +15,7 @@ description: Реалізує або виправляє один вертика�
 Не змінюй її для спрощення патча. Про суперечності повідомляй користувача.
 Шляхи docs/, app/, tests/ — від кореня репозиторію;
 references/ — від теки Skill.
-
 ## 2. Розподіл відповідальності
-
 Дотримуйся docs/architecture.md, розділів 3, 3.1 та 6.
 
 - C-01: app/schemas.py — валідація та схеми;
@@ -30,9 +26,7 @@ references/ — від теки Skill.
 - tests/conftest.py — fixtures, tmp_path і TestClient.
 
 Розміщуй зміни у відповідному шарі архітектури.
-
 ## 3. Процедура
-
 1. Визнач один зріз A–D. Якщо завдання охоплює кілька
    зрізів, запропонуй розділити його та почати з одного.
 2. Прочитай відповідний розділ references/slices.md,
@@ -98,3 +92,9 @@ references/ — від теки Skill.
 Після: зміни, тести, фактичні результати pytest і Ruff,
 невиконані перевірки. Не вигадуй результати запуску.
 Рішення про прийняття патча — за людиною.
+
+## Review-driven safeguards (v1)
+- Check import ordering and grouping; run Ruff, including I001, before delivery when available. Otherwise provide the command and mark the check as not run.
+- Inspect and reuse existing helpers and parameterized SQL. Avoid duplicate queries without changing behavior, API contracts or transaction boundaries.
+- Keep dependent reads, validation and writes atomic. Test rollback, no-op behavior and conflicting concurrent operations where applicable, with bounded waits and isolated databases.
+- Separate expected from observed test results. Report actual test counts, coverage, lint and security findings only from executed checks or user-provided evidence.
