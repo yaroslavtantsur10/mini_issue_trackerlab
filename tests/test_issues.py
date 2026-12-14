@@ -4,6 +4,7 @@ import sqlite3
 import pytest
 
 from app import database
+from app.services import matches_status
 
 ISSUE_FIELDS = {
     "id",
@@ -998,3 +999,22 @@ def test_patch_rollback_on_database_error(client, monkeypatch):
     assert "private SQL details" not in response.text
     assert client.get(f"/issues/{issue['id']}").json() == issue
     assert client.get("/issues").json() == [issue]
+
+
+@pytest.mark.parametrize(
+    ("status", "value", "expected"),
+    [
+        ("OPEN", None, True),
+        ("OPEN", "OPEN", True),
+        ("OPEN", "CLOSED", False),
+        ("CLOSED", "CLOSED", True),
+        ("IN_PROGRESS", "OPEN", False),
+        ("IN_PROGRESS", "IN_PROGRESS", True),
+    ],
+)
+def test_matches_status(status, value, expected):
+    issue = {"id": 1, "status": status}
+    original = issue.copy()
+
+    assert matches_status(issue, value) is expected
+    assert issue == original
