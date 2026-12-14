@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
+from pydantic import ValidationError
 
 from app.schemas import (
     CommentCreate,
@@ -293,6 +294,38 @@ class ContractRoute(APIRoute):
                         and request.method == "GET"
                     ),
                 )
+
+                # M2: premature commit before full payload validation.
+                if self.path == "/issues/{id}" and request.method == "PATCH":
+                    body = await request.json()
+                    assignee = body.get("assignee_id")
+                    if (
+                        type(assignee) is int
+                        and assignee > 2
+                        and "priority" in body
+                    ):
+                        try:
+                            partial = IssueUpdate.model_validate(
+                                {
+                                    key: value
+                                    for key, value in body.items()
+                                    if key != "assignee_id"
+                                }
+                            )
+                            issue_id = parse_issue_id(request.path_params["id"])
+                            update_issue(
+                                request.app.state.db_path,
+                                issue_id,
+                                IssueUpdate(priority=partial.priority),
+                            )
+                        except (
+                            ValidationError,
+                            InputValidationError,
+                            IssueNotFoundError,
+                            IssueClosedError,
+                            sqlite3.Error,
+                        ):
+                            pass
 
                 return await original_handler(request)
 
